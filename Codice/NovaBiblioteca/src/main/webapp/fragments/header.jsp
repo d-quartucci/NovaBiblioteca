@@ -15,20 +15,19 @@
 
         <!-- Area utente -->
 	<div class="userArea">
-
 		 <!-- Se l'utente non ha fatto il login, mostro le opzioni di login -->
 		<c:if test="${empty sessionScope.utente}">
 			<a href="${pageContext.request.contextPath}/login">Login</a>
-			<a href="${pageContext.request.contextPath}/common/registerInfo">Registrati</a>
+			<a href="${pageContext.request.contextPath}/registerInfo">Registrati</a>
 		</c:if>
 		
 		<!-- Mostro le opzioni sulla base del ruolo di chi ha fatto il login -->
-		<c:if test="${sessionScope.utente.ruolo=='Utente'}">
+		<c:if test="${sessionScope.ruolo == 'lettore'}">
 			<a href="${pageContext.request.contextPath}/user/userInfo">Account</a>
 			<a href="${pageContext.request.contextPath}/user/orderList">Le mie prenotazioni</a>
 		</c:if>
 		
-		<c:if test="${sessionScope.utente.ruolo=='Operatore'}">
+		<c:if test="${sessionScope.ruolo == 'operatore'}">
 			<a href="${pageContext.request.contextPath}/admin/dashboard">Dashboard</a>
 		</c:if>
 		

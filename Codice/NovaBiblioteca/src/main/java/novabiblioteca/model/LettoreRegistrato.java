@@ -26,12 +26,6 @@ public class LettoreRegistrato extends Lettore {
         this.cognome = cognome;
     }
 
-    public LettoreRegistrato(Long id, String codiceFiscale, String nome, String cognome) {
-        super(id, codiceFiscale);
-        this.nome = nome;
-        this.cognome = cognome;
-    }
-
     public String getNome() {
         return nome;
     }

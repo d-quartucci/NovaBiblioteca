@@ -112,7 +112,7 @@ public class Prenotazione implements Serializable {
         return "Prenotazione{idPrenotazione=" + idPrenotazione
                 + ", dataInizio=" + dataInizio
                 + ", dataFine=" + dataFine
-                + ", idLettore=" + (prenotante == null ? null : prenotante.getId())
+                + ", idLettore=" + (prenotante == null ? null : prenotante.getCodiceFiscale())
                 + ", idCopia=" + (copiaPrenotata == null ? null : copiaPrenotata.getIdCopia()) + '}';
     }
 }

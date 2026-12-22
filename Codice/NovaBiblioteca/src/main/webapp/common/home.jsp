@@ -18,7 +18,7 @@
 		<h1>Benvenuto su NovaBiblioteca.</h1>
 	</c:if>
 	<c:if test="${not empty sessionScope.utente}">	
-		<h1>Bentornato, ${utente.nome} su NovaBiblioteca.</h1>
+		<h1>Bentornato su NovaBiblioteca.</h1>
 	</c:if>
 </section>
 

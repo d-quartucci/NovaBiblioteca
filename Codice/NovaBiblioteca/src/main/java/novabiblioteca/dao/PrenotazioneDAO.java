@@ -30,7 +30,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     public synchronized void doSaveOrUpdate(Prenotazione bean) throws SQLException {
         String queryUpdate = "UPDATE prenotazione SET DataInizio = ?, DataFine = ?, IdLettore = ?, IdCopia = ? WHERE IdPrenotazione = ?";
         String querySave = "INSERT INTO prenotazione (DataInizio, DataFine, IdLettore, IdCopia) VALUES (?, ?, ?, ?)";
-        if (bean.getPrenotante() == null || bean.getPrenotante().getId() == null || bean.getCopiaPrenotata() == null) {
+        if (bean.getPrenotante() == null || bean.getPrenotante().getCodiceFiscale() == null || bean.getCopiaPrenotata() == null) {
             throw new SQLException("Prenotazione priva di lettore o copia associata.");
         }
 
@@ -58,7 +58,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         else ps.setDate(1, new java.sql.Date(bean.getDataInizio().getTime()));
         if (bean.getDataFine() == null) ps.setDate(2, null);
         else ps.setDate(2, new java.sql.Date(bean.getDataFine().getTime()));
-        ps.setLong(3, bean.getPrenotante().getId());
+        ps.setString(3, bean.getPrenotante().getCodiceFiscale());
         ps.setInt(4, bean.getCopiaPrenotata().getIdCopia());
     }
 
@@ -126,7 +126,6 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         prenotazione.setDataFine(dataFine == null ? null : new java.util.Date(dataFine.getTime()));
 
         LettoreRegistrato lettore = new LettoreRegistrato();
-        lettore.setId(rs.getLong("LettoreId"));
         lettore.setCodiceFiscale(rs.getString("LettoreCF"));
         lettore.setNome(rs.getString("LettoreNome"));
         lettore.setCognome(rs.getString("LettoreCognome"));

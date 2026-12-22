@@ -2,11 +2,15 @@
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd" version="6.0">
 <display-name>NovaBiblioteca</display-name>
 <welcome-file-list>
-	<welcome-file>home.jsp</welcome-file>
+	<welcome-file>home</welcome-file>
 </welcome-file-list>
+<context-param>
+	<param-name>giorniValiditaPrenotazione</param-name>
+	<param-value>3</param-value>
+</context-param>
 <servlet>
 	<servlet-name>registerInfo</servlet-name>
-	<jsp-file>/WEB-INF/registerInfo.jsp</jsp-file>
+	<jsp-file>/common/registerInfo.jsp</jsp-file>
 </servlet>
 <servlet-mapping>
 	<servlet-name>registerInfo</servlet-name>

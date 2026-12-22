@@ -3,7 +3,7 @@ package novabiblioteca.service;
 import novabiblioteca.dao.AccountDAO;
 import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
-import novabiblioteca.model.Lettore;
+import novabiblioteca.model.LettoreRegistrato;
 import java.security.SecureRandom;
 import javax.sql.DataSource;
 import java.sql.SQLException;
@@ -21,30 +21,49 @@ public class GestoreAccount {
     }
 
     public String aggiungiAccount(AccountLettore nuovoAccount) throws SQLException {
-        if (nuovoAccount == null) throw new IllegalArgumentException("Account obbligatorio.");
-        if (nuovoAccount.getEmail() == null || nuovoAccount.getEmail().isBlank()) {
+
+        if (nuovoAccount == null) {
+            throw new IllegalArgumentException("Account obbligatorio.");
+        }
+
+        if (nuovoAccount.getEmail() == null
+                || nuovoAccount.getEmail().isBlank()) {
             throw new IllegalArgumentException("L'e-mail è obbligatoria.");
         }
-        if (accountDAO.doExistId(nuovoAccount.getIdAccount())) {
-            throw new IllegalStateException("Esiste già un account con questo identificativo.");
-        }
+
         if (accountDAO.doExistEmail(nuovoAccount.getEmail())) {
             throw new IllegalStateException("Esiste già un account associato a questa e-mail.");
         }
-        if (nuovoAccount.getLettoreRegistrato() == null) {
+
+        if (nuovoAccount.getLettoreRegistrato() == null
+                || nuovoAccount.getLettoreRegistrato().getCodiceFiscale() == null
+                || nuovoAccount.getLettoreRegistrato().getCodiceFiscale().isBlank()) {
             throw new IllegalArgumentException("L'account deve essere associato a un lettore registrato.");
         }
-        if (nuovoAccount.getLettoreRegistrato().getId() == null) {
-            Lettore lettore = accountDAO.doRetrieveLettoreByCodiceFiscale(
-                    nuovoAccount.getLettoreRegistrato().getCodiceFiscale());
-            if (lettore == null) throw new IllegalArgumentException("Lettore non trovato.");
-            nuovoAccount.setLettoreRegistrato((novabiblioteca.model.LettoreRegistrato) lettore);
+
+        // Recupera il lettore tramite codice fiscale
+        String codiceFiscale = nuovoAccount.getLettoreRegistrato().getCodiceFiscale();
+
+        novabiblioteca.model.LettoreRegistrato lettore = accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
+
+        if (lettore == null) {
+            throw new IllegalArgumentException("Lettore non trovato.");
         }
-        // Nuovo account: l'ID viene assegnato dal database.
-        nuovoAccount.setIdAccount(0);
+
+        // Verifica che il lettore non abbia già un account
+        if (accountDAO.doExistAccountLettore(codiceFiscale)) {
+            throw new IllegalStateException("Il lettore possiede già un account.");
+        }
+        nuovoAccount.setLettoreRegistrato(lettore);
+        String passwordTemporanea = generaPasswordTemporanea();
+
+        nuovoAccount.setPassword(passwordTemporanea);
         nuovoAccount.setIsPasswordTemp(Boolean.TRUE);
+        nuovoAccount.setIdAccount(0);
+
         accountDAO.doSaveOrUpdate(nuovoAccount);
-        return nuovoAccount.getPassword();
+
+        return passwordTemporanea;
     }
 
     public Account modificaAccount(AccountLettore accountModificato) throws SQLException {
@@ -66,7 +85,7 @@ public class GestoreAccount {
         return accountModificato;
     }
 
-    public Lettore ricercaLettore(String codiceFiscale) throws SQLException {
+    public LettoreRegistrato ricercaLettore(String codiceFiscale) throws SQLException {
         return accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
     }
 
@@ -104,9 +123,9 @@ public class GestoreAccount {
         lettore.setIsPasswordTemp(Boolean.FALSE);
     }
 
-    public boolean verificaCredenziali(String email, String password) throws SQLException {
-        if (email == null || password == null) return false;
-        return accountDAO.doRetrieveByLogin(email, password) != null;
+    public Account verificaCredenziali(String email, String password) throws SQLException {
+        if (email == null || password == null) return null;
+        return accountDAO.doRetrieveByLogin(email, password);
     }
 
     private String generaPasswordTemporanea() {

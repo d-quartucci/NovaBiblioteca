@@ -130,6 +130,6 @@ public class Prestito implements Serializable {
                 + ", dataInizio=" + dataInizio
                 + ", dataScadenza=" + dataScadenza
                 + ", attiva=" + attiva
-                + ", idLettore=" + (lettore == null ? null : lettore.getId()) + '}';
+                + ", idLettore=" + (lettore == null ? null : lettore.getCodiceFiscale()) + '}';
     }
 }

@@ -7,7 +7,6 @@ public class Lettore implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private Long id;
     private String codiceFiscale;
 
     public Lettore() {
@@ -17,18 +16,6 @@ public class Lettore implements Serializable {
         this.codiceFiscale = codiceFiscale;
     }
 
-    public Lettore(Long id, String codiceFiscale) {
-        this.id = id;
-        this.codiceFiscale = codiceFiscale;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getCodiceFiscale() {
         return codiceFiscale;
@@ -40,12 +27,12 @@ public class Lettore implements Serializable {
 
     @Override
     public String toString() {
-        return "Lettore{id=" + id + ", codiceFiscale='" + codiceFiscale + "'}";
+        return "Lettore{codiceFiscale=" + codiceFiscale + "'}";
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getClass(), id, codiceFiscale);
+        return Objects.hash(getClass(), codiceFiscale);
     }
 
     @Override
@@ -57,7 +44,6 @@ public class Lettore implements Serializable {
             return false;
         }
         Lettore other = (Lettore) obj;
-        return Objects.equals(id, other.id)
-                && Objects.equals(codiceFiscale, other.codiceFiscale);
+        return Objects.equals(codiceFiscale, other.codiceFiscale);
     }
 }

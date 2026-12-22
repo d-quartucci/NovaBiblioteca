@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 import novabiblioteca.model.Account;
-import novabiblioteca.dao.AccountDAO;
+import novabiblioteca.model.AccountLettore;
+import novabiblioteca.model.AccountOperatore;
+import novabiblioteca.service.GestoreAccount;
 
 @WebServlet("/DoLoginServlet")
 public class DoLoginServlet extends HttpServlet {
@@ -27,18 +29,27 @@ public class DoLoginServlet extends HttpServlet {
 		String password = toHash(request.getParameter("password"));
 		
 		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
-		AccountDAO uDAO = new AccountDAO(ds);
+		GestoreAccount gestoreAccount = new GestoreAccount(ds);
+		
 		try {
-			 Account u = uDAO.doRetrieveByLogin(email, password);
-			//Proviamo a fare il login
-			if(u != null) {
-				HttpSession sessione = request.getSession(); //Prendiamo la sessione per salvare le informazioni dell'utente
-				sessione.setAttribute("utente", u);
-				response.sendRedirect(request.getContextPath() + "/home");
-			}
-			else {
+			Account u = gestoreAccount.verificaCredenziali(email, password);	
+			if(u == null) {
 				request.getSession().setAttribute("errorLogin", "Email o password non validi!");
 				response.sendRedirect(request.getContextPath() + "/login");
+			}
+			else {
+				HttpSession sessione = request.getSession(); //Prendiamo la sessione per salvare le informazioni dell'utente
+				sessione.setAttribute("utente", u);
+				if(u instanceof AccountOperatore) {
+					sessione.setAttribute("ruolo", "operatore");
+					response.sendRedirect(request.getContextPath() + "/admin/dashboard");
+				} else if (u instanceof AccountLettore && ((AccountLettore) u).getIsPasswordTemp()) {
+					sessione.setAttribute("ruolo", "lettore");
+					response.sendRedirect(request.getContextPath() + "/cambiaPassword");
+				} else {
+					sessione.setAttribute("ruolo", "lettore");
+					response.sendRedirect(request.getContextPath() + "/home");
+				}
 			}
 		} catch(SQLException ex) {
 			ex.printStackTrace();

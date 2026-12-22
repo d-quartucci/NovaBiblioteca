@@ -4,6 +4,7 @@ import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
 import novabiblioteca.model.AccountOperatore;
 import novabiblioteca.model.LettoreRegistrato;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,7 +12,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.sql.DataSource;
 
-/** DAO JDBC per gli account. Segue il pattern utilizzato nei DAO di MelodiaCenter. */
+/**
+ * DAO JDBC per gli account.
+ * Adattato allo schema novabibliotecadb.
+ */
 public class AccountDAO implements GenericDAO<Account, Integer> {
 
     private final DataSource ds;
@@ -22,191 +26,416 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
 
     @Override
     public synchronized void doSaveOrUpdate(Account bean) throws SQLException {
-        String queryUpdate = "UPDATE account SET Email = ?, Password = ?, Tipo = ?, IsPasswordTemp = ?, IdLettore = ? WHERE IdAccount = ?";
-        String querySave = "INSERT INTO account (Email, Password, Tipo, IsPasswordTemp, IdLettore) VALUES (?, ?, ?, ?, ?)";
 
-        String tipo = bean instanceof AccountOperatore ? "OPERATORE" : "LETTORE";
+        String queryUpdate =
+                "UPDATE account SET email = ?, password_hash = ?, ruolo = ? "
+                + "WHERE id_account = ?";
+
+        String querySave =
+                "INSERT INTO account (email, password_hash, ruolo) "
+                + "VALUES (?, ?, ?)";
+
+        String tipo = bean instanceof AccountOperatore
+                ? "OPERATORE" : "LETTORE";
+
         Boolean passwordTemp = bean instanceof AccountLettore
-                ? ((AccountLettore) bean).getIsPasswordTemp() : Boolean.FALSE;
-        Long idLettore = null;
+                ? ((AccountLettore) bean).getIsPasswordTemp()
+                : Boolean.FALSE;
+
+        LettoreRegistrato lettore = null;
+
         if (bean instanceof AccountLettore) {
-            LettoreRegistrato lettore = ((AccountLettore) bean).getLettoreRegistrato();
-            if (lettore != null && lettore.getId() != null) {
-                idLettore = lettore.getId();
-            }
-            if (idLettore == null) {
-                throw new SQLException("Un account lettore deve essere associato a un lettore già registrato.");
+            lettore = ((AccountLettore) bean).getLettoreRegistrato();
+
+            if (lettore == null || lettore.getCodiceFiscale() == null) {
+                throw new SQLException(
+                        "Un account lettore deve essere associato a un lettore registrato."
+                );
             }
         }
 
         try (Connection conn = ds.getConnection()) {
-            if (bean.getIdAccount() > 0) {
-                try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
+
+            boolean nuovoAccount = bean.getIdAccount() <= 0;
+
+            if (nuovoAccount) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        querySave,
+                        PreparedStatement.RETURN_GENERATED_KEYS)) {
+
                     ps.setString(1, bean.getEmail());
                     ps.setString(2, bean.getPassword());
                     ps.setString(3, tipo);
-                    ps.setBoolean(4, Boolean.TRUE.equals(passwordTemp));
-                    if (idLettore == null) ps.setNull(5, java.sql.Types.BIGINT);
-                    else ps.setLong(5, idLettore);
-                    ps.setInt(6, bean.getIdAccount());
+
                     ps.executeUpdate();
+
+                    try (ResultSet rs = ps.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            bean.setIdAccount(rs.getInt(1));
+                        }
+                    }
                 }
             } else {
-                try (PreparedStatement ps = conn.prepareStatement(querySave, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
+
                     ps.setString(1, bean.getEmail());
                     ps.setString(2, bean.getPassword());
                     ps.setString(3, tipo);
-                    ps.setBoolean(4, Boolean.TRUE.equals(passwordTemp));
-                    if (idLettore == null) ps.setNull(5, java.sql.Types.BIGINT);
-                    else ps.setLong(5, idLettore);
-                    ps.executeUpdate();
-                    try (ResultSet rs = ps.getGeneratedKeys()) {
-                        if (rs.next()) bean.setIdAccount(rs.getInt(1));
+                    ps.setInt(4, bean.getIdAccount());
+
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("Account non trovato.");
                     }
+                }
+            }
+
+            // Gestione della tabella account_lettore
+            if (bean instanceof AccountLettore) {
+
+                String queryAccountLettore =
+                        "INSERT INTO account_lettore "
+                        + "(id_account, codice_fiscale, isPasswordTemp) "
+                        + "VALUES (?, ?, ?) "
+                        + "ON DUPLICATE KEY UPDATE "
+                        + "codice_fiscale = VALUES(codice_fiscale), "
+                        + "isPasswordTemp = VALUES(isPasswordTemp)";
+
+                try (PreparedStatement ps =
+                        conn.prepareStatement(queryAccountLettore)) {
+
+                    ps.setInt(1, bean.getIdAccount());
+                    ps.setString(2, lettore.getCodiceFiscale());
+                    ps.setBoolean(3, Boolean.TRUE.equals(passwordTemp));
+
+                    ps.executeUpdate();
+                }
+
+                // Rimuove l'eventuale associazione precedente a operatore
+                String deleteOperatore =
+                        "DELETE FROM account_operatore WHERE id_account = ?";
+
+                try (PreparedStatement ps =
+                        conn.prepareStatement(deleteOperatore)) {
+
+                    ps.setInt(1, bean.getIdAccount());
+                    ps.executeUpdate();
+                }
+
+            } else if (bean instanceof AccountOperatore) {
+
+                String queryAccountOperatore =
+                        "INSERT INTO account_operatore (id_account) "
+                        + "VALUES (?) ON DUPLICATE KEY UPDATE "
+                        + "id_account = VALUES(id_account)";
+
+                try (PreparedStatement ps =
+                        conn.prepareStatement(queryAccountOperatore)) {
+
+                    ps.setInt(1, bean.getIdAccount());
+                    ps.executeUpdate();
+                }
+
+                // Rimuove l'eventuale associazione precedente a lettore
+                String deleteLettore =
+                        "DELETE FROM account_lettore WHERE id_account = ?";
+
+                try (PreparedStatement ps =
+                        conn.prepareStatement(deleteLettore)) {
+
+                    ps.setInt(1, bean.getIdAccount());
+                    ps.executeUpdate();
                 }
             }
         }
     }
 
     @Override
-    public synchronized ArrayList<Account> doRetrieveAll() throws SQLException {
-        String query = "SELECT a.*, l.IdLettore AS LettoreId, l.CodiceFiscale, l.Nome, l.Cognome "
-                + "FROM account a LEFT JOIN lettore l ON a.IdLettore = l.IdLettore";
+    public synchronized ArrayList<Account> doRetrieveAll()
+            throws SQLException {
+
+        String query =
+                "SELECT a.*, "
+                + "al.codice_fiscale, al.isPasswordTemp, "
+                + "lr.nome, lr.cognome "
+                + "FROM account a "
+                + "LEFT JOIN account_lettore al "
+                + "ON a.id_account = al.id_account "
+                + "LEFT JOIN lettore_registrato lr "
+                + "ON al.codice_fiscale = lr.codice_fiscale "
+                + "ORDER BY a.id_account";
+
         ArrayList<Account> lista = new ArrayList<>();
+
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) lista.add(mapResultSetToBean(rs));
+
+            while (rs.next()) {
+                lista.add(mapResultSetToBean(rs));
+            }
         }
+
         return lista;
     }
 
     @Override
-    public synchronized Account doRetrieveByKey(Integer key) throws SQLException {
-        String query = "SELECT a.*, l.IdLettore AS LettoreId, l.CodiceFiscale, l.Nome, l.Cognome "
-                + "FROM account a LEFT JOIN lettore l ON a.IdLettore = l.IdLettore WHERE a.IdAccount = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized Account doRetrieveByKey(Integer key)
+            throws SQLException {
+
+        String query =
+                "SELECT a.*, "
+                + "al.codice_fiscale, al.isPasswordTemp, "
+                + "lr.nome, lr.cognome "
+                + "FROM account a "
+                + "LEFT JOIN account_lettore al "
+                + "ON a.id_account = al.id_account "
+                + "LEFT JOIN lettore_registrato lr "
+                + "ON al.codice_fiscale = lr.codice_fiscale "
+                + "WHERE a.id_account = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setInt(1, key);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return mapResultSetToBean(rs);
-            }
-        }
-        return null;
-    }
 
-    public synchronized Account doRetrieveByEmail(String email) throws SQLException {
-        String query = "SELECT a.*, l.IdLettore AS LettoreId, l.CodiceFiscale, l.Nome, l.Cognome "
-                + "FROM account a LEFT JOIN lettore l ON a.IdLettore = l.IdLettore WHERE a.Email = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setString(1, email);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return mapResultSetToBean(rs);
-            }
-        }
-        return null;
-    }
-
-    public synchronized Account doRetrieveByLogin(String email, String password) throws SQLException {
-        String query = "SELECT a.*, l.IdLettore AS LettoreId, l.CodiceFiscale, l.Nome, l.Cognome "
-                + "FROM account a LEFT JOIN lettore l ON a.IdLettore = l.IdLettore WHERE a.Email = ? AND a.Password = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setString(1, email);
-            ps.setString(2, password);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return mapResultSetToBean(rs);
-            }
-        }
-        return null;
-    }
-
-    public synchronized AccountLettore doRetrieveLettoreAccountByKey(Integer idAccount) throws SQLException {
-        Account account = doRetrieveByKey(idAccount);
-        if (account instanceof AccountLettore) return (AccountLettore) account;
-        return null;
-    }
-
-    public synchronized LettoreRegistrato doRetrieveLettoreByCodiceFiscale(String codiceFiscale) throws SQLException {
-        String query = "SELECT IdLettore, CodiceFiscale, Nome, Cognome FROM lettore WHERE CodiceFiscale = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setString(1, codiceFiscale);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+                    return mapResultSetToBean(rs);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public synchronized Account doRetrieveByEmail(String email)
+            throws SQLException {
+
+        String query =
+                "SELECT a.*, "
+                + "al.codice_fiscale, al.isPasswordTemp, "
+                + "lr.nome, lr.cognome "
+                + "FROM account a "
+                + "LEFT JOIN account_lettore al "
+                + "ON a.id_account = al.id_account "
+                + "LEFT JOIN lettore_registrato lr "
+                + "ON al.codice_fiscale = lr.codice_fiscale "
+                + "WHERE a.email = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSetToBean(rs);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public synchronized Account doRetrieveByLogin(
+            String email, String password) throws SQLException {
+
+        String query =
+                "SELECT a.*, "
+                + "al.codice_fiscale, al.isPasswordTemp, "
+                + "lr.nome, lr.cognome "
+                + "FROM account a "
+                + "LEFT JOIN account_lettore al "
+                + "ON a.id_account = al.id_account "
+                + "LEFT JOIN lettore_registrato lr "
+                + "ON al.codice_fiscale = lr.codice_fiscale "
+                + "WHERE a.email = ? AND a.password_hash = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, email);
+            ps.setString(2, password);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSetToBean(rs);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public synchronized AccountLettore doRetrieveLettoreAccountByKey(
+            Integer idAccount) throws SQLException {
+
+        Account account = doRetrieveByKey(idAccount);
+
+        if (account instanceof AccountLettore) {
+            return (AccountLettore) account;
+        }
+
+        return null;
+    }
+
+    public synchronized LettoreRegistrato doRetrieveLettoreByCodiceFiscale(
+            String codiceFiscale) throws SQLException {
+
+        String query =
+                "SELECT codice_fiscale, nome, cognome "
+                + "FROM lettore_registrato "
+                + "WHERE codice_fiscale = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, codiceFiscale);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
                     LettoreRegistrato lettore = new LettoreRegistrato();
-                    lettore.setId(rs.getLong("IdLettore"));
-                    lettore.setCodiceFiscale(rs.getString("CodiceFiscale"));
-                    lettore.setNome(rs.getString("Nome"));
-                    lettore.setCognome(rs.getString("Cognome"));
+
+                    lettore.setCodiceFiscale(
+                            rs.getString("codice_fiscale"));
+
+                    lettore.setNome(rs.getString("nome"));
+                    lettore.setCognome(rs.getString("cognome"));
+
                     return lettore;
                 }
             }
         }
+
         return null;
     }
 
-    public synchronized boolean doExistId(Integer idAccount) throws SQLException {
-        String query = "SELECT IdAccount FROM account WHERE IdAccount = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized boolean doExistId(Integer idAccount)
+            throws SQLException {
+
+        String query =
+                "SELECT id_account FROM account WHERE id_account = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setInt(1, idAccount);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
-    public synchronized boolean doExistEmail(String email) throws SQLException {
-        String query = "SELECT IdAccount FROM account WHERE Email = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized boolean doExistEmail(String email)
+            throws SQLException {
+
+        String query =
+                "SELECT id_account FROM account WHERE email = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setString(1, email);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
-    public synchronized boolean doExistEmail(String email, Integer idAccount) throws SQLException {
-        String query = "SELECT IdAccount FROM account WHERE Email = ? AND IdAccount <> ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized boolean doExistEmail(
+            String email, Integer idAccount) throws SQLException {
+
+        String query =
+                "SELECT id_account FROM account "
+                + "WHERE email = ? AND id_account <> ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setString(1, email);
             ps.setInt(2, idAccount);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
-    public synchronized boolean doExistAccountLettore(String codiceFiscale) throws SQLException {
-        String query = "SELECT a.IdAccount FROM account a INNER JOIN lettore l ON a.IdLettore = l.IdLettore "
-                + "WHERE a.Tipo = 'LETTORE' AND l.CodiceFiscale = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized boolean doExistAccountLettore(
+            String codiceFiscale) throws SQLException {
+
+        String query =
+                "SELECT a.id_account "
+                + "FROM account a "
+                + "INNER JOIN account_lettore al "
+                + "ON a.id_account = al.id_account "
+                + "WHERE a.ruolo = 'LETTORE' "
+                + "AND al.codice_fiscale = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setString(1, codiceFiscale);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
     @Override
-    public synchronized boolean doDeleteByKey(Integer key) throws SQLException {
-        String query = "DELETE FROM account WHERE IdAccount = ?";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+    public synchronized boolean doDeleteByKey(Integer key)
+            throws SQLException {
+
+        String query =
+                "DELETE FROM account WHERE id_account = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setInt(1, key);
+
             return ps.executeUpdate() > 0;
         }
     }
 
     @Override
-    public Account mapResultSetToBean(ResultSet rs) throws SQLException {
-        int id = rs.getInt("IdAccount");
-        String email = rs.getString("Email");
-        String password = rs.getString("Password");
-        String tipo = rs.getString("Tipo");
-        if ("OPERATORE".equalsIgnoreCase(tipo)) {
+    public Account mapResultSetToBean(ResultSet rs)
+            throws SQLException {
+
+        int id = rs.getInt("id_account");
+        String email = rs.getString("email");
+        String password = rs.getString("password_hash");
+        String ruolo = rs.getString("ruolo");
+
+        if ("OPERATORE".equalsIgnoreCase(ruolo)) {
             return new AccountOperatore(id, email, password);
         }
 
-        AccountLettore account = new AccountLettore(id,
-                rs.getBoolean("IsPasswordTemp"), email, password);
-        long idLettore = rs.getLong("LettoreId");
-        if (!rs.wasNull()) {
+        AccountLettore account = new AccountLettore(
+                id,
+                rs.getBoolean("isPasswordTemp"),
+                email,
+                password
+        );
+
+        String codiceFiscale = rs.getString("codice_fiscale");
+
+        if (codiceFiscale != null) {
+
             LettoreRegistrato lettore = new LettoreRegistrato();
-            lettore.setId(idLettore);
-            lettore.setCodiceFiscale(rs.getString("CodiceFiscale"));
-            lettore.setNome(rs.getString("Nome"));
-            lettore.setCognome(rs.getString("Cognome"));
+
+            lettore.setCodiceFiscale(codiceFiscale);
+            lettore.setNome(rs.getString("nome"));
+            lettore.setCognome(rs.getString("cognome"));
+
             account.setLettoreRegistrato(lettore);
         }
+
         return account;
     }
 }
