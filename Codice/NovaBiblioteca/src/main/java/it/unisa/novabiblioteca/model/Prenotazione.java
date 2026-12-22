@@ -19,13 +19,13 @@ public class Prenotazione implements Serializable {
 
     public Prenotazione(int idPrenotazione, Date dataInizio, Date dataFine) {
         this.idPrenotazione = idPrenotazione;
-        setDataInizio(dataInizio);
-        setDataFine(dataFine);
+        this.dataInizio = dataInizio == null ? null : new Date(dataInizio.getTime());
+        this.dataFine = dataFine == null ? null : new Date(dataFine.getTime());
     }
 
     public Prenotazione(Date dataInizio, Date dataFine) {
-        setDataInizio(dataInizio);
-        setDataFine(dataFine);
+        this.dataInizio = dataInizio == null ? null : new Date(dataInizio.getTime());
+        this.dataFine = dataFine == null ? null : new Date(dataFine.getTime());
     }
 
     public Prenotazione(Date dataInizio, Date dataFine,

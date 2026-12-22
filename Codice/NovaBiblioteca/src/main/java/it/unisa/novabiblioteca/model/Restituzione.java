@@ -12,6 +12,7 @@ public class Restituzione implements Serializable {
     private Date dataRestituzione;
     private int giorniRitardoRestituzioni;
     private AccountOperatore sospesoDa;
+    private Prestito prestito;
 
     public Restituzione() {
     }
@@ -22,7 +23,8 @@ public class Restituzione implements Serializable {
     }
 
     public Restituzione(Date dataRestituzione, int giorniRitardoRestituzioni) {
-        setDataRestituzione(dataRestituzione);
+        this.dataRestituzione = dataRestituzione == null
+                ? null : new Date(dataRestituzione.getTime());
         this.giorniRitardoRestituzioni = giorniRitardoRestituzioni;
     }
 
@@ -68,6 +70,14 @@ public class Restituzione implements Serializable {
 
     public void setSospesoDa(AccountOperatore sospesoDa) {
         this.sospesoDa = sospesoDa;
+    }
+
+    public Prestito getPrestito() {
+        return prestito;
+    }
+
+    public void setPrestito(Prestito prestito) {
+        this.prestito = prestito;
     }
 
     @Override

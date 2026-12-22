@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
-/** Rappresenta un'edizione bibliografica, non una singola copia fisica. */
 public class Edizione implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -14,9 +13,9 @@ public class Edizione implements Serializable {
     private int idEdizione;
     private String isbn;
     private String titolo;
-    private List<String> autore = new ArrayList<>();
+    private ArrayList<String> autore = new ArrayList<>();
     private String lingua;
-    private List<String> categoria = new ArrayList<>();
+    private ArrayList<String> categoria = new ArrayList<>();
     private Date dataPubblicazione;
     private String editore;
 
@@ -35,10 +34,11 @@ public class Edizione implements Serializable {
                     Date dataPubblicazione, String editore) {
         this.isbn = isbn;
         this.titolo = titolo;
-        setAutore(autore);
+        this.autore = autore == null ? new ArrayList<>() : new ArrayList<>(autore);
         this.lingua = lingua;
-        setCategoria(categoria);
-        setDataPubblicazione(dataPubblicazione);
+        this.categoria = categoria == null ? new ArrayList<>() : new ArrayList<>(categoria);
+        this.dataPubblicazione = dataPubblicazione == null
+                ? null : new Date(dataPubblicazione.getTime());
         this.editore = editore;
     }
 

@@ -51,7 +51,7 @@ public class Account implements Serializable {
 
     @Override
     public String toString() {
-        // Non stampo la password
+        // nota: non stampa la passwowrd
         return "Account{idAccount=" + idAccount + ", email='" + email + "'}";
     }
 

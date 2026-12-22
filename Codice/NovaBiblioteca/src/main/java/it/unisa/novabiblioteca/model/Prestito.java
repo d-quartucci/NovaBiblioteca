@@ -11,17 +11,19 @@ public class Prestito implements Serializable {
     private int idPrestito;
     private Date dataInizio;
     private Date dataScadenza;
-    private boolean isAttiva;
+    private boolean attiva;
     private Lettore lettore;
     private AccountOperatore sospesoDa;
+    private Copia copia;
+    private Restituzione restituzione;
 
     public Prestito() {
     }
 
     public Prestito(Date dataInizio, Date dataScadenza, boolean attiva, Lettore lettore) {
-        setDataInizio(dataInizio);
-        setDataScadenza(dataScadenza);
-        this.isAttiva = attiva;
+        this.dataInizio = dataInizio == null ? null : new Date(dataInizio.getTime());
+        this.dataScadenza = dataScadenza == null ? null : new Date(dataScadenza.getTime());
+        this.attiva = attiva;
         this.lettore = lettore;
     }
 
@@ -56,7 +58,7 @@ public class Prestito implements Serializable {
     }
 
     public boolean isAttiva() {
-        return isAttiva;
+        return attiva;
     }
 
     /** Alias per compatibilità con il getter precedente. */
@@ -65,7 +67,7 @@ public class Prestito implements Serializable {
     }
 
     public void setIsAttiva(boolean attiva) {
-        this.isAttiva = attiva;
+        this.attiva = attiva;
     }
 
     public Lettore getLettore() {
@@ -74,6 +76,22 @@ public class Prestito implements Serializable {
 
     public void setLettore(Lettore lettore) {
         this.lettore = lettore;
+    }
+
+    public Copia getCopia() {
+        return copia;
+    }
+
+    public void setCopia(Copia copia) {
+        this.copia = copia;
+    }
+
+    public Restituzione getRestituzione() {
+        return restituzione;
+    }
+
+    public void setRestituzione(Restituzione restituzione) {
+        this.restituzione = restituzione;
     }
 
     public AccountOperatore getSospesoDa() {
@@ -86,7 +104,7 @@ public class Prestito implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPrestito, dataInizio, dataScadenza, isAttiva, lettore, sospesoDa);
+        return Objects.hash(idPrestito, dataInizio, dataScadenza, attiva, lettore, sospesoDa);
     }
 
     @Override
@@ -99,7 +117,7 @@ public class Prestito implements Serializable {
         }
         Prestito other = (Prestito) obj;
         return idPrestito == other.idPrestito
-                && isAttiva == other.isAttiva
+                && attiva == other.attiva
                 && Objects.equals(dataInizio, other.dataInizio)
                 && Objects.equals(dataScadenza, other.dataScadenza)
                 && Objects.equals(lettore, other.lettore)
@@ -111,7 +129,7 @@ public class Prestito implements Serializable {
         return "Prestito{idPrestito=" + idPrestito
                 + ", dataInizio=" + dataInizio
                 + ", dataScadenza=" + dataScadenza
-                + ", attiva=" + isAttiva
+                + ", attiva=" + attiva
                 + ", idLettore=" + (lettore == null ? null : lettore.getId()) + '}';
     }
 }

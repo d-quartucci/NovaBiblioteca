@@ -14,6 +14,8 @@ public class Sospensione implements Serializable {
     private Date dataFine;
     private StatoSospensione statoSospensione;
     private AccountOperatore sospesoDa;
+    private Lettore lettore;
+    private Date dataInizio;
 
     public Sospensione() {
     }
@@ -26,9 +28,10 @@ public class Sospensione implements Serializable {
 
     public Sospensione(Date dataRestituzione, String motivazione,
                        Date dataFine, StatoSospensione statoSospensione) {
-        setDataRestituzione(dataRestituzione);
+        this.dataRestituzione = dataRestituzione == null
+                ? null : new Date(dataRestituzione.getTime());
         this.motivazione = motivazione;
-        setDataFine(dataFine);
+        this.dataFine = dataFine == null ? null : new Date(dataFine.getTime());
         this.statoSospensione = statoSospensione;
     }
 
@@ -38,6 +41,22 @@ public class Sospensione implements Serializable {
 
     public void setIdSospensione(int idSospensione) {
         this.idSospensione = idSospensione;
+    }
+
+    public Lettore getLettore() {
+        return lettore;
+    }
+
+    public void setLettore(Lettore lettore) {
+        this.lettore = lettore;
+    }
+
+    public Date getDataInizio() {
+        return dataInizio == null ? null : new Date(dataInizio.getTime());
+    }
+
+    public void setDataInizio(Date dataInizio) {
+        this.dataInizio = dataInizio == null ? null : new Date(dataInizio.getTime());
     }
 
     public Date getDataRestituzione() {

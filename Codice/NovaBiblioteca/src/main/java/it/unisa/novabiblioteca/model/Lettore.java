@@ -3,7 +3,6 @@ package it.unisa.novabiblioteca.model;
 import java.io.Serializable;
 import java.util.Objects;
 
-/** Dati anagrafici minimi condivisi dai lettori. */
 public class Lettore implements Serializable {
 
     private static final long serialVersionUID = 1L;

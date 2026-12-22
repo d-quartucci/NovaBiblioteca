@@ -7,6 +7,7 @@ public class AccountLettore extends Account {
     private static final long serialVersionUID = 1L;
 
     private Boolean isPasswordTemp;
+    private LettoreRegistrato lettoreRegistrato;
 
     public AccountLettore() {
         super();
@@ -26,12 +27,21 @@ public class AccountLettore extends Account {
         return isPasswordTemp;
     }
 
+    /** Alias più naturale per l'uso nei controlli Java. */
     public Boolean isPasswordTemp() {
         return isPasswordTemp;
     }
 
     public void setIsPasswordTemp(Boolean isPasswordTemp) {
         this.isPasswordTemp = isPasswordTemp;
+    }
+
+    public LettoreRegistrato getLettoreRegistrato() {
+        return lettoreRegistrato;
+    }
+
+    public void setLettoreRegistrato(LettoreRegistrato lettoreRegistrato) {
+        this.lettoreRegistrato = lettoreRegistrato;
     }
 
     @Override
