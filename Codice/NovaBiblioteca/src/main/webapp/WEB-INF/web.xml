@@ -16,4 +16,12 @@
 	<servlet-name>registerInfo</servlet-name>
 	<url-pattern>/registerInfo</url-pattern>
 </servlet-mapping>
+<servlet>
+	<servlet-name>changePassword</servlet-name>
+	<jsp-file>/user/changePassword.jsp</jsp-file>
+</servlet>
+<servlet-mapping>
+	<servlet-name>changePassword</servlet-name>
+	<url-pattern>/changePassword</url-pattern>
+</servlet-mapping>
 </web-app>

@@ -30,12 +30,6 @@
 					<input name="email" id="email" type="text" pattern="^\S+@\S+\.\S+$" required/>
 					<span id="errorEmail" class="error"></span><br/>
 				</div>	
-				
-				<div class="riga">
-					<label for="password">Password:</label>
-					<input name="password" id="password" type="password" pattern="\d" minlength=8 required/>
-					<span id="errorPassword" class="error"></span><br/>
-				</div>	
 			</fieldset>
 
 			<fieldset>

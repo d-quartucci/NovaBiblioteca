@@ -45,7 +45,7 @@ public class DoLoginServlet extends HttpServlet {
 					response.sendRedirect(request.getContextPath() + "/admin/dashboard");
 				} else if (u instanceof AccountLettore && ((AccountLettore) u).getIsPasswordTemp()) {
 					sessione.setAttribute("ruolo", "lettore");
-					response.sendRedirect(request.getContextPath() + "/cambiaPassword");
+					response.sendRedirect(request.getContextPath() + "/changePassword");
 				} else {
 					sessione.setAttribute("ruolo", "lettore");
 					response.sendRedirect(request.getContextPath() + "/home");
