@@ -113,7 +113,7 @@ public class GestoreAccount {
         }
         AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
         if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
-        if (!Boolean.TRUE.equals(account.getIsPasswordTemp())) {
+        if (!Boolean.TRUE.equals(account.getIsPasswordTemp())) /* entra se isPasswordTemp=false*/ {
             throw new IllegalStateException("La password non è temporanea.");
         }
         account.setPassword(nuovaPassword);
@@ -121,6 +121,7 @@ public class GestoreAccount {
         accountDAO.doSaveOrUpdate(account);
         lettore.setPassword(nuovaPassword);
         lettore.setIsPasswordTemp(Boolean.FALSE);
+        //lettore è l'oggetto già presente nella sessione dell'utente? per questo viene modificato anche questo oltre ad account?
     }
 
     public Account verificaCredenziali(String email, String password) throws SQLException {

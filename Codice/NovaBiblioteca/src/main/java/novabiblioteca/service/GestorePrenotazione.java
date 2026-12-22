@@ -91,4 +91,30 @@ public class GestorePrenotazione {
         copia.setStato(StatoCopia.DISPONIBILE);
         copiaDAO.doSaveOrUpdate(copia);
     }
+    
+    //per l'autodelete delle prenotazioni scadute
+    public int eliminaPrenotazioniScadute() throws SQLException {
+        ArrayList<Prenotazione> prenotazioniScadute =
+                prenotazioneDAO.doRetrieveScadute();
+
+        int eliminate = 0;
+
+        for (Prenotazione prenotazione : prenotazioniScadute) {
+            Copia copia = prenotazione.getCopiaPrenotata();
+            
+            // Libera la copia, se è ancora riservata.
+            if (copia != null && copia.getStato() == StatoCopia.RISERVATA) {
+                copia.setStato(StatoCopia.DISPONIBILE);
+                copiaDAO.doSaveOrUpdate(copia);
+            }
+
+            // Elimina la prenotazione scaduta.
+            if (prenotazioneDAO.doDeleteByKey(
+                    prenotazione.getIdPrenotazione())) {
+                eliminate++;
+            }
+        }
+        return eliminate;
+    }
+    
 }

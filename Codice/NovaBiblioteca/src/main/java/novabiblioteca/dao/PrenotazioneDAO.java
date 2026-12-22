@@ -140,4 +140,23 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         prenotazione.setCopiaPrenotata(copia);
         return prenotazione;
     }
+    
+    //per l'autodelete delle prenotazioni scadute
+    public synchronized ArrayList<Prenotazione> doRetrieveScadute() throws SQLException {
+        String query = QUERY_JOIN
+                + " WHERE p.DataFine IS NOT NULL AND p.DataFine < CURRENT_DATE"
+                + " ORDER BY p.DataFine";
+        
+        ArrayList<Prenotazione> lista = new ArrayList<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query); //prendi le prenotazioni scadute dal database
+             ResultSet rs = ps.executeQuery())/*end of try-with-resources resource initialization*/ {
+            while (rs.next()) {
+                lista.add(mapResultSetToBean(rs));
+            }
+        }
+
+        return lista;
+    }
 }
