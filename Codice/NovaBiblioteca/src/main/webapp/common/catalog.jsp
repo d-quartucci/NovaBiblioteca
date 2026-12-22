@@ -4,9 +4,9 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>NovaBiblioteca</title>
+<title>Insert title here</title>
 </head>
 <body>
-<h1>Benvenuto in NovaBiblioteca!</h1>
+
 </body>
 </html>
