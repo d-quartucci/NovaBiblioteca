@@ -19,7 +19,7 @@
 		 <!-- Se l'utente non ha fatto il login, mostro le opzioni di login -->
 		<c:if test="${empty sessionScope.utente}">
 			<a href="${pageContext.request.contextPath}/login">Login</a>
-			<a href="${pageContext.request.contextPath}/common/registerInfo.jsp">Registrati</a>
+			<a href="${pageContext.request.contextPath}/common/registerInfo">Registrati</a>
 		</c:if>
 		
 		<!-- Mostro le opzioni sulla base del ruolo di chi ha fatto il login -->

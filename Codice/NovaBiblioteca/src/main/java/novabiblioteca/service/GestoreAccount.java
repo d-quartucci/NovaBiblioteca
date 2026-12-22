@@ -1,0 +1,119 @@
+package novabiblioteca.service;
+
+import novabiblioteca.dao.AccountDAO;
+import novabiblioteca.model.Account;
+import novabiblioteca.model.AccountLettore;
+import novabiblioteca.model.Lettore;
+import java.security.SecureRandom;
+import javax.sql.DataSource;
+import java.sql.SQLException;
+
+/** Servizio che applica le regole definite nell'interfaccia GestoreAccount dell'ODD. */
+public class GestoreAccount {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String ALFABETO_PASSWORD = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    private static final int LUNGHEZZA_PASSWORD_TEMP = 14;
+    private AccountDAO accountDAO;
+
+    public GestoreAccount(DataSource ds) {
+        this.accountDAO = new AccountDAO(ds);
+    }
+
+    public String aggiungiAccount(AccountLettore nuovoAccount) throws SQLException {
+        if (nuovoAccount == null) throw new IllegalArgumentException("Account obbligatorio.");
+        if (nuovoAccount.getEmail() == null || nuovoAccount.getEmail().isBlank()) {
+            throw new IllegalArgumentException("L'e-mail è obbligatoria.");
+        }
+        if (accountDAO.doExistId(nuovoAccount.getIdAccount())) {
+            throw new IllegalStateException("Esiste già un account con questo identificativo.");
+        }
+        if (accountDAO.doExistEmail(nuovoAccount.getEmail())) {
+            throw new IllegalStateException("Esiste già un account associato a questa e-mail.");
+        }
+        if (nuovoAccount.getLettoreRegistrato() == null) {
+            throw new IllegalArgumentException("L'account deve essere associato a un lettore registrato.");
+        }
+        if (nuovoAccount.getLettoreRegistrato().getId() == null) {
+            Lettore lettore = accountDAO.doRetrieveLettoreByCodiceFiscale(
+                    nuovoAccount.getLettoreRegistrato().getCodiceFiscale());
+            if (lettore == null) throw new IllegalArgumentException("Lettore non trovato.");
+            nuovoAccount.setLettoreRegistrato((novabiblioteca.model.LettoreRegistrato) lettore);
+        }
+        // Nuovo account: l'ID viene assegnato dal database.
+        nuovoAccount.setIdAccount(0);
+        nuovoAccount.setIsPasswordTemp(Boolean.TRUE);
+        accountDAO.doSaveOrUpdate(nuovoAccount);
+        return nuovoAccount.getPassword();
+    }
+
+    public Account modificaAccount(AccountLettore accountModificato) throws SQLException {
+        if (accountModificato == null) throw new IllegalArgumentException("Account obbligatorio.");
+        if (accountModificato.getEmail() == null || accountModificato.getEmail().isBlank()) {
+            throw new IllegalArgumentException("L'e-mail è obbligatoria.");
+        }
+        Account corrente = accountDAO.doRetrieveByKey(accountModificato.getIdAccount());
+        if (!(corrente instanceof AccountLettore)) {
+            throw new IllegalArgumentException("Account lettore non trovato.");
+        }
+        if (accountDAO.doExistEmail(accountModificato.getEmail(), accountModificato.getIdAccount())) {
+            throw new IllegalStateException("L'e-mail è già utilizzata da un altro account.");
+        }
+        if (accountModificato.getLettoreRegistrato() == null) {
+            accountModificato.setLettoreRegistrato(((AccountLettore) corrente).getLettoreRegistrato());
+        }
+        accountDAO.doSaveOrUpdate(accountModificato);
+        return accountModificato;
+    }
+
+    public Lettore ricercaLettore(String codiceFiscale) throws SQLException {
+        return accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
+    }
+
+    public String impostaPasswordTemp(AccountLettore lettore) throws SQLException {
+        if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
+        AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
+        if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
+        String passwordTemporanea = generaPasswordTemporanea();
+        account.setPassword(passwordTemporanea);
+        account.setIsPasswordTemp(Boolean.TRUE);
+        accountDAO.doSaveOrUpdate(account);
+        lettore.setPassword(passwordTemporanea);
+        lettore.setIsPasswordTemp(Boolean.TRUE);
+        return passwordTemporanea;
+    }
+
+    public boolean ricercaAccount(String codiceFiscale) throws SQLException {
+        return accountDAO.doExistAccountLettore(codiceFiscale);
+    }
+
+    public void impostaPassword(AccountLettore lettore, String nuovaPassword) throws SQLException {
+        if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
+        if (nuovaPassword == null || nuovaPassword.length() <= 7) {
+            throw new IllegalArgumentException("La nuova password deve contenere almeno 8 caratteri.");
+        }
+        AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
+        if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
+        if (!Boolean.TRUE.equals(account.getIsPasswordTemp())) {
+            throw new IllegalStateException("La password non è temporanea.");
+        }
+        account.setPassword(nuovaPassword);
+        account.setIsPasswordTemp(Boolean.FALSE);
+        accountDAO.doSaveOrUpdate(account);
+        lettore.setPassword(nuovaPassword);
+        lettore.setIsPasswordTemp(Boolean.FALSE);
+    }
+
+    public boolean verificaCredenziali(String email, String password) throws SQLException {
+        if (email == null || password == null) return false;
+        return accountDAO.doRetrieveByLogin(email, password) != null;
+    }
+
+    private String generaPasswordTemporanea() {
+        StringBuilder password = new StringBuilder(LUNGHEZZA_PASSWORD_TEMP);
+        for (int i = 0; i < LUNGHEZZA_PASSWORD_TEMP; i++) {
+            password.append(ALFABETO_PASSWORD.charAt(RANDOM.nextInt(ALFABETO_PASSWORD.length())));
+        }
+        return password.toString();
+    }
+}

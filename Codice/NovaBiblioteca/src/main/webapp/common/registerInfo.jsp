@@ -11,7 +11,7 @@
 </head>
 
 <body>
-<jsp:include page="/fragments/header.jsp"/>
+<include page="/fragments/header.jsp"/>
 
 <section id="informazioniRegistrazione" class="contenitore">
 	<h1>Registrati al nostro sistema!</h1>
@@ -21,5 +21,5 @@
 	<h3>Sei già registrato? Fai <a href="${pageContext.request.contextPath}/login">qui</a> il login!</h3>
 </section>
 
-<jsp:include page="/fragments/footer.jsp"/>
+<include page="/fragments/footer.jsp"/>
 </body>
