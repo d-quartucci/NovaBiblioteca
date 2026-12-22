@@ -1,0 +1,23 @@
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# DB & media
+src/main/resources/db.properties
+src/main/webapp/uploads/
+
+# Build output
+build/
+target/
+
+# Maven
+*.class
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
