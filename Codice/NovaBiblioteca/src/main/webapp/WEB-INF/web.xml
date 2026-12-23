@@ -5,8 +5,16 @@
 	<welcome-file>home</welcome-file>
 </welcome-file-list>
 <context-param>
-	<param-name>giorniValiditaPrenotazione</param-name>
-	<param-value>3</param-value>
+    <param-name>giorniValiditaPrenotazione</param-name>
+    <param-value>3</param-value>
+</context-param>
+<context-param>
+    <param-name>intervalloControlloPrenotazioniOre</param-name>
+    <param-value>6</param-value>
+</context-param>
+<context-param>
+    <param-name>intervalloControlloSospensioniMinuti</param-name>
+    <param-value>20</param-value>
 </context-param>
 <servlet>
 	<servlet-name>registerInfo</servlet-name>

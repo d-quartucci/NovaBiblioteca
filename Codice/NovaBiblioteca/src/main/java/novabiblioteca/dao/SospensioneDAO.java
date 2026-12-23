@@ -100,11 +100,23 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
     }
 
     public synchronized boolean doExistsAttivaByCodiceFiscale(String codiceFiscale) throws SQLException {
-        String query = "SELECT s.IdSospensione FROM sospensione s INNER JOIN lettore l ON s.IdLettore = l.IdLettore "
-                + "WHERE l.CodiceFiscale = ? AND s.StatoSospensione = 'ATTIVA' LIMIT 1";
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+
+        String query = "SELECT s.IdSospensione "
+                + "FROM sospensione s "
+                + "INNER JOIN lettore l ON s.IdLettore = l.IdLettore "
+                + "WHERE l.CodiceFiscale = ? "
+                + "AND s.StatoSospensione = 'ATTIVA' "
+                + "AND (s.DataFine IS NULL OR s.DataFine >= CURRENT_DATE) " //magari lo scheduler non ha ancora controllato la fine della sospensione.
+                + "LIMIT 1";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
             ps.setString(1, codiceFiscale);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
@@ -146,4 +158,52 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
         }
         return sospensione;
     }
+    
+    public synchronized ArrayList<Sospensione> doRetrieveAttiveByCodiceFiscale(String codiceFiscale) // attive: aggettivo qualificativo, femminile, plurale.
+             throws SQLException {
+        String query = QUERY_JOIN
+                + " WHERE l.CodiceFiscale = ? "
+                + "AND s.StatoSospensione = 'ATTIVA' "
+                + "AND (s.DataFine IS NULL OR s.DataFine >= CURRENT_DATE) "
+                + "ORDER BY s.DataInizio DESC";
+
+        ArrayList<Sospensione> lista = new ArrayList<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, codiceFiscale);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapResultSetToBean(rs));
+                }
+            }
+        }
+        return lista;
+    }
+    
+    /**
+     * Termina tutte le sospensioni attive con data di fine trascorsa.
+     *
+     * @return numero di sospensioni terminate
+     */
+    public synchronized int doTerminaScadute() throws SQLException {
+
+        String query = "UPDATE sospensione "
+                + "SET StatoSospensione = ? "
+                + "WHERE StatoSospensione = ? "
+                + "AND DataFine IS NOT NULL "
+                + "AND DataFine < CURRENT_DATE";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, StatoSospensione.TERMINATA.name());
+            ps.setString(2, StatoSospensione.ATTIVA.name());
+
+            return ps.executeUpdate();
+        }
+    }
+    
 }

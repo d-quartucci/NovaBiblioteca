@@ -63,22 +63,51 @@ public class GestoreSospensione {
         }
         sospensioneDAO.doSaveOrUpdate(nuovaSospensione);
     }
-
+    
+    
     public void revocaSospensione(Lettore lettore) throws SQLException {
+    	
         if (lettore == null || lettore.getCodiceFiscale() == null) {
             throw new IllegalArgumentException("Lettore obbligatorio.");
         }
-        ArrayList<Sospensione> sospensioni = sospensioneDAO.doRetrieveByCodiceFiscale(lettore.getCodiceFiscale());
-        boolean trovataAttiva = false;
-        for (Sospensione sospensione : sospensioni) {
-            if (sospensione.getStatoSospensione() == StatoSospensione.ATTIVA) trovataAttiva = true;
-        }
-        if (!trovataAttiva) throw new IllegalStateException("Il lettore non ha sospensioni attive da revocare.");
 
-        for (Sospensione sospensione : sospensioni) {
-            // La postcondizione dell'ODD chiede che tutte le sospensioni del lettore siano REVOCATA.
+        ArrayList<Sospensione> sospensioniAttive =
+                sospensioneDAO.doRetrieveAttiveByCodiceFiscale(
+                        lettore.getCodiceFiscale());
+
+        if (sospensioniAttive.isEmpty()) {
+            throw new IllegalStateException(
+                    "Il lettore non ha sospensioni attive da revocare.");
+        }
+
+        for (Sospensione sospensione : sospensioniAttive) {
             sospensione.setStatoSospensione(StatoSospensione.REVOCATA);
             sospensioneDAO.doSaveOrUpdate(sospensione);
         }
     }
+    
+
+    //TODO: vecchio metodo, questo rendeva tutte le vecchie sospensioni REVOCATE, anche quelle terminate. Dato il commento sembra un decisione presa consapevolmente, ma l'ODD e' da modificare
+//    public void revocaSospensione(Lettore lettore) throws SQLException {
+//        if (lettore == null || lettore.getCodiceFiscale() == null) {
+//            throw new IllegalArgumentException("Lettore obbligatorio.");
+//        }
+//        ArrayList<Sospensione> sospensioni = sospensioneDAO.doRetrieveByCodiceFiscale(lettore.getCodiceFiscale());
+//        boolean trovataAttiva = false;
+//        for (Sospensione sospensione : sospensioni) {
+//            if (sospensione.getStatoSospensione() == StatoSospensione.ATTIVA) trovataAttiva = true;
+//        }
+//        if (!trovataAttiva) throw new IllegalStateException("Il lettore non ha sospensioni attive da revocare.");
+//
+//        for (Sospensione sospensione : sospensioni) {
+//            // La postcondizione dell'ODD chiede che tutte le sospensioni del lettore siano REVOCATA.
+//            sospensione.setStatoSospensione(StatoSospensione.REVOCATA);
+//            sospensioneDAO.doSaveOrUpdate(sospensione);
+//        }
+//    }
+    
+    public int terminaSospensioniScadute() throws SQLException {
+        return sospensioneDAO.doTerminaScadute();
+    }
+    
 }

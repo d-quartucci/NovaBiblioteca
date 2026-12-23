@@ -7,6 +7,7 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 
 import novabiblioteca.service.GestorePrenotazione;
+import novabiblioteca.service.GestoreSospensione;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -46,22 +47,25 @@ public class ConnectionListener implements ServletContextListener {
 
             context.log("ConnectionListener: DataSource inizializzato.");
 
-            // Recupera la durata configurata in web.xml.
-            String giorniConfigurati =
-                    context.getInitParameter("giorniValiditaPrenotazione");
-
-            if (giorniConfigurati == null || giorniConfigurati.isBlank()) {
-                throw new IllegalArgumentException(
-                        "Parametro giorniValiditaPrenotazione mancante.");
-            }
-
             int giorniValiditaPrenotazione =
-                    Integer.parseInt(giorniConfigurati);
+                    leggiInteroPositivo(context, "giorniValiditaPrenotazione");
+            int intervalloControlloPrenotazioniOre =
+                    leggiInteroPositivo(context, "intervalloControlloPrenotazioniOre");
+            int intervalloControlloSospensioniMinuti =
+                    leggiInteroPositivo(context, "intervalloControlloSospensioniMinuti");
 
-            GestorePrenotazione gestore =
+            GestorePrenotazione gestorePrenotazione =
                     new GestorePrenotazione(ds, giorniValiditaPrenotazione);
+            GestoreSospensione gestoreSospensione =
+                    new GestoreSospensione(ds);
 
-            avviaControlloPrenotazioniScadute(context, gestore);
+            avviaControlliPeriodici(
+                    context,
+                    gestorePrenotazione,
+                    gestoreSospensione,
+                    intervalloControlloPrenotazioniOre,
+                    intervalloControlloSospensioniMinuti
+            );
 
         } catch (NamingException | RuntimeException ex) {
             context.log(
@@ -70,45 +74,93 @@ public class ConnectionListener implements ServletContextListener {
             );
         }
     }
+    
+    
+    private int leggiInteroPositivo(ServletContext context, String nomeParametro) {
+        String valore = context.getInitParameter(nomeParametro);
 
-    private void avviaControlloPrenotazioniScadute(
-            ServletContext context,
-            GestorePrenotazione gestore) {
-
-        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread thread = new Thread(
-                    r,
-                    "NovaBiblioteca-PrenotazioniScadute"
+        if (valore == null || valore.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Parametro " + nomeParametro + " mancante."
             );
-            thread.setDaemon(true);
-            return thread;
-        });
+        }
 
-        // Primo controllo all'avvio, poi ogni 6 ore.
+        try {
+            int numero = Integer.parseInt(valore);
+
+            if (numero <= 0) {
+                throw new IllegalArgumentException(
+                        "Il parametro " + nomeParametro + " deve essere positivo."
+                );
+            }
+
+            return numero;
+
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(
+                    "Il parametro " + nomeParametro + " deve essere un numero intero.",
+                    ex
+            );
+        }
+    }
+    
+
+    private void avviaControlliPeriodici(
+            ServletContext context,
+            GestorePrenotazione gestorePrenotazione,
+            GestoreSospensione gestoreSospensione,
+            int intervalloPrenotazioniOre,
+            int intervalloSospensioniMinuti) {
+
+    	scheduler = Executors.newScheduledThreadPool(2, r -> {
+    	    Thread thread = new Thread(
+    	            r,
+    	            "NovaBiblioteca-Scheduler"
+    	    );
+    	    thread.setDaemon(true);
+    	    return thread;
+    	});
+
+        // Controllo prenotazioni.
         scheduler.scheduleWithFixedDelay(() -> {
             try {
-                int eliminate = gestore.eliminaPrenotazioniScadute();
+                int eliminate =
+                        gestorePrenotazione.eliminaPrenotazioniScadute();
 
                 if (eliminate > 0) {
-                    context.log(
-                            "ConnectionListener: eliminate "
-                            + eliminate
-                            + " prenotazioni scadute."
-                    );
+                    context.log("Prenotazioni scadute eliminate: " + eliminate);
                 }
 
             } catch (Exception ex) {
-                context.log(
-                        "ConnectionListener: errore durante "
-                        + "l'eliminazione delle prenotazioni scadute.",
-                        ex
-                );
+                context.log("Errore durante l'eliminazione delle prenotazioni.", ex);
             }
-        }, 0, 6, TimeUnit.HOURS);
+        }, 0, intervalloPrenotazioniOre, TimeUnit.HOURS);
+
+
+        // Controllo sospensioni.
+        scheduler.scheduleWithFixedDelay(() -> {
+            try {
+                int terminate =
+                        gestoreSospensione.terminaSospensioniScadute();
+
+                if (terminate > 0) {
+                    context.log("Sospensioni terminate: " + terminate);
+                }
+
+            } catch (Exception ex) {
+                context.log("Errore durante la terminazione delle sospensioni.", ex);
+            }
+        }, 0, intervalloSospensioniMinuti, TimeUnit.MINUTES);
+
 
         context.log(
-                "ConnectionListener: controllo prenotazioni "
-                + "pianificato ogni 6 ore."
+                "Controllo prenotazioni ogni "
+                + intervalloPrenotazioniOre + " ore."
+        );
+
+        context.log(
+                "Controllo sospensioni ogni "
+                + intervalloSospensioniMinuti + " minuti."
         );
     }
 
