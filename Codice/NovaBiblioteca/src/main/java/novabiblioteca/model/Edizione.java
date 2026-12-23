@@ -3,6 +3,7 @@ package novabiblioteca.model;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -14,29 +15,20 @@ public class Edizione implements Serializable {
     private String titolo;
     private ArrayList<String> autore = new ArrayList<>();
     private String lingua;
-    private ArrayList<String> categoria = new ArrayList<>();
+    private ArrayList<CategoriaEdizione> categoria = new ArrayList<>();
     private Date dataPubblicazione;
     private String editore;
 
     public Edizione() {
     }
 
-    public Edizione(int idEdizione, String isbn, String titolo,
-                    List<String> autore, String lingua, List<String> categoria,
-                    Date dataPubblicazione, String editore) {
-        this(isbn, titolo, autore, lingua, categoria, dataPubblicazione, editore);
-    }
-
-    public Edizione(String isbn, String titolo, List<String> autore,
-                    String lingua, List<String> categoria,
-                    Date dataPubblicazione, String editore) {
+    public Edizione(String isbn, String titolo, List<String> autore, String lingua, List<CategoriaEdizione> categoria, Date dataPubblicazione, String editore) {
         this.isbn = isbn;
-        this.titolo = titolo;
-        this.autore = autore == null ? new ArrayList<>() : new ArrayList<>(autore);
+        this.titolo = titolo; 
+        setAutore(autore);
         this.lingua = lingua;
-        this.categoria = categoria == null ? new ArrayList<>() : new ArrayList<>(categoria);
-        this.dataPubblicazione = dataPubblicazione == null
-                ? null : new Date(dataPubblicazione.getTime());
+        setCategoria(categoria);
+        this.dataPubblicazione = dataPubblicazione == null ? null : new Date(dataPubblicazione.getTime());
         this.editore = editore;
     }
 
@@ -61,7 +53,8 @@ public class Edizione implements Serializable {
     }
 
     public void setAutore(List<String> autore) {
-        this.autore = autore == null ? new ArrayList<>() : new ArrayList<>(autore);
+    	//LinkedHashSet serve per evitare di avere doppioni
+    	this.autore = autore == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(autore));
     }
 
     public String getLingua() {
@@ -72,12 +65,14 @@ public class Edizione implements Serializable {
         this.lingua = lingua;
     }
 
-    public List<String> getCategoria() {
+    public List<CategoriaEdizione> getCategoria() {
         return new ArrayList<>(categoria);
     }
 
-    public void setCategoria(List<String> categoria) {
-        this.categoria = categoria == null ? new ArrayList<>() : new ArrayList<>(categoria);
+    
+    public void setCategoria(List<CategoriaEdizione> categoria) {
+    	//LinkedHashSet serve per evitare di avere doppioni
+    	this.categoria = categoria == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(categoria));
     }
 
     public Date getDataPubblicazione() {

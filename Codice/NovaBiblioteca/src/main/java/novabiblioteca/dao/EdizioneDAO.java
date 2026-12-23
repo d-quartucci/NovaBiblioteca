@@ -1,6 +1,8 @@
 package novabiblioteca.dao;
 
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.LinguaEdizione;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import javax.sql.DataSource;
+import novabiblioteca.model.CategoriaEdizione;
 
 /** DAO JDBC per le edizioni e le relative liste di autori e categorie. */
 public class EdizioneDAO implements GenericDAO<Edizione, String> {
@@ -68,9 +71,10 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
             }
         }
     }
-
+    
+    //Serve a inserire la lista di autori e categorie nel database per l'edizione
     private void salvaValoriLista(Connection conn, String tabella, String colonna,
-                                  String isbn, List<String> valori) throws SQLException {
+                                  String isbn, List<?> valori) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + tabella + " WHERE isbn = ?")) {
             ps.setString(1, isbn);
             ps.executeUpdate();
@@ -79,10 +83,10 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
 
         String query = "INSERT INTO " + tabella + " (isbn, " + colonna + ") VALUES (?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(query)) {
-            for (String valore : valori) {
-                if (valore == null || valore.isBlank()) continue;
+            for (Object valore : valori) {
+                if (valore == null || valore.toString().isBlank()) continue;
                 ps.setString(1, isbn);
-                ps.setString(2, valore);
+                ps.setString(2, valore.toString());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -144,44 +148,46 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
         }
     }
 
-    public synchronized ArrayList<Edizione> doRetrieveByFilters(String titolo, String isbn,
-            String editore, String autore, Set<String> categorie, String lingua,
-            Boolean soloDisponibili) throws SQLException {
-
+    public synchronized ArrayList<Edizione> doRetrieveByFilters(String titolo, String isbn, String editore, String autore, CategoriaEdizione categoria, LinguaEdizione lingua, Boolean soloDisponibili) throws SQLException {
+    	//Costruisco la query sulla base dei filtri realmente immessi
         StringBuilder query = new StringBuilder("SELECT DISTINCT e.* FROM edizione e WHERE 1 = 1");
+
         ArrayList<Object> parametri = new ArrayList<>();
+
         aggiungiFiltro(query, parametri, "e.titolo", titolo);
         aggiungiFiltro(query, parametri, "e.isbn", isbn);
         aggiungiFiltro(query, parametri, "e.editore", editore);
-        aggiungiFiltro(query, parametri, "e.lingua", lingua);
+        
+        if (lingua != null) {
+            query.append(" AND EXISTS (SELECT 1 FROM lingua_edizione ec WHERE ec.isbn = e.isbn AND ec.lingua = ?)");
+            parametri.add(lingua.name());
+        }
 
-        if (autore != null && !autore.isEmpty()) {
+        if (autore != null && !autore.isBlank()) {
             query.append(" AND EXISTS (SELECT 1 FROM autore_edizione ea WHERE ea.isbn = e.isbn AND ea.autore = ?)");
             parametri.add(autore);
         }
-        ArrayList<String> categorieValide = new ArrayList<>();
-        if (categorie != null) {
-            for (String categoria : categorie) {
-                if (categoria != null && !categoria.isBlank()) categorieValide.add(categoria);
-            }
+
+        if (categoria != null) {
+            query.append(" AND EXISTS (SELECT 1 FROM categoria_edizione ec WHERE ec.isbn = e.isbn AND ec.categoria = ?)");
+            parametri.add(categoria.name());
         }
-        if (!categorieValide.isEmpty()) {
-            query.append(" AND EXISTS (SELECT 1 FROM categoria_edizione ec WHERE ec.isbn = e.isbn AND ec.categoria IN (");
-            for (int i = 0; i < categorieValide.size(); i++) {
-                if (i > 0) query.append(", ");
-                query.append("?");
-                parametri.add(categorieValide.get(i));
-            }
-            query.append("))");
-        }
+
         if (Boolean.TRUE.equals(soloDisponibili)) {
             query.append(" AND EXISTS (SELECT 1 FROM copia c WHERE c.isbn = e.isbn AND c.stato = 'DISPONIBILE')");
         }
+
         query.append(" ORDER BY e.titolo");
 
         ArrayList<Edizione> lista = new ArrayList<>();
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query.toString())) {
-            for (int i = 0; i < parametri.size(); i++) ps.setObject(i + 1, parametri.get(i));
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query.toString())) {
+
+            for (int i = 0; i < parametri.size(); i++) {
+                ps.setObject(i + 1, parametri.get(i));
+            }
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Edizione edizione = mapResultSetToBean(rs);
@@ -190,11 +196,11 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                 }
             }
         }
+
         return lista;
     }
 
-    private void aggiungiFiltro(StringBuilder query, ArrayList<Object> parametri,
-                                String colonna, String valore) {
+    private void aggiungiFiltro(StringBuilder query, ArrayList<Object> parametri, String colonna, String valore) {
         if (valore != null && !valore.isEmpty()) {
             query.append(" AND ").append(colonna).append(" = ?");
             parametri.add(valore);
@@ -210,12 +216,12 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                 while (rs.next()) autori.add(rs.getString("autore"));
             }
         }
-        ArrayList<String> categorie = new ArrayList<>();
+        ArrayList<CategoriaEdizione> categorie = new ArrayList<>();
         String queryCategorie = "SELECT categoria FROM categoria_edizione WHERE isbn = ? ORDER BY categoria";
         try (PreparedStatement ps = conn.prepareStatement(queryCategorie)) {
             ps.setString(1, edizione.getIsbn());
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) categorie.add(rs.getString("categoria"));
+                while (rs.next()) categorie.add(CategoriaEdizione.valueOf(rs.getString("categoria")));
             }
         }
         edizione.setAutore(autori);

@@ -2,8 +2,11 @@ package novabiblioteca.service;
 
 import novabiblioteca.dao.CopiaDAO;
 import novabiblioteca.dao.EdizioneDAO;
+import novabiblioteca.model.CategoriaEdizione;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.LinguaEdizione;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -50,10 +53,20 @@ public class GestoreEdizione {
         return edizioneDAO.doRetrieveByISBN(ISBN);
     }
 
-    public Set<Edizione> getEdizioniByFilters(String titolo, String ISBN, String editore,
-            String autore, Set<String> categorie, String lingua, Boolean soloDisponibili) throws SQLException {
-        ArrayList<Edizione> lista = edizioneDAO.doRetrieveByFilters(
-                titolo, ISBN, editore, autore, categorie, lingua, soloDisponibili);
+    public Set<Edizione> getEdizioniByFilters(String titolo, String ISBN, String editore, String autore, String categoria, String lingua, String soloDisponibili)throws SQLException {
+    	CategoriaEdizione categoriaEnum = null;
+    	LinguaEdizione linguaEnum = null;
+    	try {
+    		if(categoria != null && !categoria.isBlank()) {
+    			categoriaEnum = CategoriaEdizione.valueOf(categoria);
+    		}
+    		if(lingua != null && !lingua.isBlank()) {
+    			linguaEnum = LinguaEdizione.valueOf(lingua);
+    		}
+    	} catch(IllegalArgumentException e) {
+    		return new LinkedHashSet<Edizione>();
+    	}
+    	ArrayList<Edizione> lista = edizioneDAO.doRetrieveByFilters(titolo, ISBN, editore, autore, categoriaEnum, linguaEnum, "true".equals(soloDisponibili));
         return new LinkedHashSet<>(lista);
     }
 }
