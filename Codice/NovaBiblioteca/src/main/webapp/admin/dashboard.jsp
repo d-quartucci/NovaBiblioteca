@@ -27,9 +27,9 @@
     <!-- CONTENUTO DINAMICO 
     la pagina cambia in base a ciò che il Bibliotecario sceglie dal menu -->
     <main class="contenitore">
-
-        <jsp:include page="${contenuto}"/>
-
+        <c:if test="${not empty contenuto}">
+            <jsp:include page="${contenuto}"/>
+        </c:if>
     </main>
 <jsp:include page="/fragments/footer.jsp"/>
 </body>

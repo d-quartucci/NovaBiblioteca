@@ -1,11 +1,14 @@
 package novabiblioteca.service;
-
+import java.util.ArrayList;
+import java.util.List;
 import novabiblioteca.dao.AccountDAO;
 import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
 import novabiblioteca.model.LettoreRegistrato;
 import java.security.SecureRandom;
 import javax.sql.DataSource;
+
+
 import java.sql.SQLException;
 
 /** Servizio che applica le regole definite nell'interfaccia GestoreAccount dell'ODD. */
@@ -84,7 +87,7 @@ public class GestoreAccount {
         accountDAO.doSaveOrUpdate(accountModificato);
         return accountModificato;
     }
-
+    
     public LettoreRegistrato ricercaLettore(String codiceFiscale) throws SQLException {
         return accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
     }

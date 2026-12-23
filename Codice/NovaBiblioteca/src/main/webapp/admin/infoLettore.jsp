@@ -1,17 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html>
-<head>
-	<meta charset="UTF-8">
-	<title>Informazione Lettore</title>
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css" type="text/css">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
-<jsp:include page="/fragments/header.jsp"/>
-
+	
+<c:if test="${not empty errore}">
+    	<p class="erroreRicerca">${errore}</p>
+</c:if>
+<c:if test="${empty errore}">
 	<section class="datiLettore">
          <h1>${lettore.nome} ${lettore.cognome}</h1>
          <p>Codice fiscale: ${lettore.codiceFiscale}</p>
@@ -107,6 +101,4 @@
             </c:forEach>
 		 </section>
 	</main>
-<jsp:include page="/fragments/footer.jsp"/>
-</body>
-</html>
+</c:if>

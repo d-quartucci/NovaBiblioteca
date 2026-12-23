@@ -54,7 +54,7 @@ public class AuthFilter extends HttpFilter implements Filter {
 		} 
 		
 		//Controllo per le pagine admin
-		if(path.contains("/admin/") && (account == null || !"Operatore".equals(ruolo))) {
+		if(path.contains("/admin/") && (account == null || !"operatore".equals(ruolo))) {
 			httpResponse.sendRedirect(httpRequest.getContextPath() + "/home");
 			return;
 		}
