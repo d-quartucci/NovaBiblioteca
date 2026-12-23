@@ -46,7 +46,7 @@ public class GestoreRestituzione {
             dataRestituzione = new Date();
             nuovaRestituzione.setDataRestituzione(dataRestituzione);
         }
-        nuovaRestituzione.setGiorniRitardoRestituzioni(calcolaRitardo(prestito.getDataScadenza(), dataRestituzione));
+        nuovaRestituzione.setGiorniRitardoRestituzione(calcolaRitardo(prestito.getDataScadenza(), dataRestituzione));
         nuovaRestituzione.setPrestito(prestito);
 
         // La restituzione chiude il prestito e libera la copia, come indicato nell'ODD.

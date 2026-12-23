@@ -50,7 +50,7 @@ public class GestorePrenotazione {
         if (prenotazioni.size() >= MASSIMO_PRENOTAZIONI) {
             throw new IllegalStateException("Il lettore ha già raggiunto il limite di 3 prenotazioni attive.");
         }
-        Copia copia = copiaDAO.doRetrievePrimaDisponibileByEdizione(edizione.getIdEdizione());
+        Copia copia = copiaDAO.doRetrievePrimaDisponibileByEdizione(edizione.getIsbn());
         if (copia == null) throw new IllegalStateException("Non esistono copie disponibili per l'edizione richiesta.");
 
         Date dataInizio = new Date();

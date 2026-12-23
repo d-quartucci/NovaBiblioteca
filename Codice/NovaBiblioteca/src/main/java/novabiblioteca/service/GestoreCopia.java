@@ -46,7 +46,7 @@ public class GestoreCopia {
     }
 
     public Copia aggiungiCopia(Edizione edizione) throws SQLException {
-        if (edizione == null || edizione.getIdEdizione() <= 0) {
+        if (edizione == null || edizione.getIsbn() != null) {
             throw new IllegalArgumentException("È necessaria un'edizione già presente nel catalogo.");
         }
         Copia copia = new Copia(StatoCopia.DISPONIBILE, edizione);
@@ -90,7 +90,7 @@ public class GestoreCopia {
 
     public Set<Copia> getCopieByEdizione(Edizione edizione) throws SQLException {
         if (edizione == null) throw new IllegalArgumentException("Edizione obbligatoria.");
-        ArrayList<Copia> lista = copiaDAO.doRetrieveByEdizione(edizione.getIdEdizione());
+        ArrayList<Copia> lista = copiaDAO.doRetrieveByEdizione(edizione.getIsbn());
         return new LinkedHashSet<>(lista);
     }
 }

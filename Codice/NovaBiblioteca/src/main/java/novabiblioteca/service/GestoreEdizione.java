@@ -33,14 +33,14 @@ public class GestoreEdizione {
 
     public Copia ricercaCopiaDisponibile(Edizione edizione) throws SQLException {
         if (edizione == null) throw new IllegalArgumentException("Edizione obbligatoria.");
-        return copiaDAO.doRetrievePrimaDisponibileByEdizione(edizione.getIdEdizione());
+        return copiaDAO.doRetrievePrimaDisponibileByEdizione(edizione.getIsbn());
     }
 
     public Edizione modificaEdizione(Edizione edizioneModificata) throws SQLException {
         if (edizioneModificata == null) throw new IllegalArgumentException("Edizione obbligatoria.");
         Edizione esistente = edizioneDAO.doRetrieveByISBN(edizioneModificata.getIsbn());
         if (esistente == null) throw new IllegalArgumentException("Edizione non trovata.");
-        edizioneModificata.setIdEdizione(esistente.getIdEdizione());
+        edizioneModificata.setIsbn(esistente.getIsbn());
         edizioneDAO.doSaveOrUpdate(edizioneModificata);
         return edizioneModificata;
     }
