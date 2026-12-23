@@ -13,7 +13,7 @@ public class Prestito implements Serializable {
     private Date dataScadenza;
     private boolean attiva;
     private Lettore lettore;
-    private AccountOperatore sospesoDa;
+    private AccountOperatore registratoDa;
     private Copia copia;
     private Restituzione restituzione;
 
@@ -94,17 +94,17 @@ public class Prestito implements Serializable {
         this.restituzione = restituzione;
     }
 
-    public AccountOperatore getSospesoDa() {
-        return sospesoDa;
+    public AccountOperatore getRegistratoDa() {
+        return registratoDa;
     }
 
-    public void setSospesoDa(AccountOperatore sospesoDa) {
-        this.sospesoDa = sospesoDa;
+    public void setRegistratoDa(AccountOperatore registratoDa) {
+        this.registratoDa = registratoDa;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPrestito, dataInizio, dataScadenza, attiva, lettore, sospesoDa);
+        return Objects.hash(idPrestito, dataInizio, dataScadenza, attiva, lettore, registratoDa);
     }
 
     @Override
@@ -121,7 +121,7 @@ public class Prestito implements Serializable {
                 && Objects.equals(dataInizio, other.dataInizio)
                 && Objects.equals(dataScadenza, other.dataScadenza)
                 && Objects.equals(lettore, other.lettore)
-                && Objects.equals(sospesoDa, other.sospesoDa);
+                && Objects.equals(registratoDa, other.registratoDa);
     }
 
     @Override

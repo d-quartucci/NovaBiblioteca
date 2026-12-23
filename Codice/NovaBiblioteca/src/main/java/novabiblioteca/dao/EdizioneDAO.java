@@ -11,7 +11,7 @@ import java.util.Set;
 import javax.sql.DataSource;
 
 /** DAO JDBC per le edizioni e le relative liste di autori e categorie. */
-public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
+public class EdizioneDAO implements GenericDAO<Edizione, String> {
 
     private DataSource ds;
 
@@ -21,40 +21,44 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
 
     @Override
     public synchronized void doSaveOrUpdate(Edizione bean) throws SQLException {
-        String queryUpdate = "UPDATE edizione SET ISBN = ?, Titolo = ?, Lingua = ?, DataPubblicazione = ?, Editore = ? WHERE IdEdizione = ?";
-        String querySave = "INSERT INTO edizione (ISBN, Titolo, Lingua, DataPubblicazione, Editore) VALUES (?, ?, ?, ?, ?)";
+        String queryUpdate = "UPDATE edizione SET titolo = ?, lingua = ?, data_pubblicazione = ?, editore = ? WHERE isbn = ?";
+        String querySave = "INSERT INTO edizione (isbn, titolo, editore, lingua, data_pubblicazione) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = ds.getConnection()) {
             boolean autoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
             try {
-                if (bean.getIdEdizione() > 0) {
+                boolean esiste;
+                try (PreparedStatement ps = conn.prepareStatement("SELECT isbn FROM edizione WHERE isbn = ?")) {
+                    ps.setString(1, bean.getIsbn());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        esiste = rs.next();
+                    }
+                }
+
+                if (esiste) {
                     try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
-                        ps.setString(1, bean.getIsbn());
-                        ps.setString(2, bean.getTitolo());
-                        ps.setString(3, bean.getLingua());
-                        if (bean.getDataPubblicazione() == null) ps.setDate(4, null);
-                        else ps.setDate(4, new java.sql.Date(bean.getDataPubblicazione().getTime()));
-                        ps.setString(5, bean.getEditore());
-                        ps.setInt(6, bean.getIdEdizione());
+                        ps.setString(1, bean.getTitolo());
+                        ps.setString(2, bean.getLingua());
+                        if (bean.getDataPubblicazione() == null) ps.setDate(3, null);
+                        else ps.setDate(3, new java.sql.Date(bean.getDataPubblicazione().getTime()));
+                        ps.setString(4, bean.getEditore());
+                        ps.setString(5, bean.getIsbn());
                         ps.executeUpdate();
                     }
                 } else {
-                    try (PreparedStatement ps = conn.prepareStatement(querySave, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                    try (PreparedStatement ps = conn.prepareStatement(querySave)) {
                         ps.setString(1, bean.getIsbn());
                         ps.setString(2, bean.getTitolo());
-                        ps.setString(3, bean.getLingua());
-                        if (bean.getDataPubblicazione() == null) ps.setDate(4, null);
-                        else ps.setDate(4, new java.sql.Date(bean.getDataPubblicazione().getTime()));
-                        ps.setString(5, bean.getEditore());
+                        ps.setString(3, bean.getEditore());
+                        ps.setString(4, bean.getLingua());
+                        if (bean.getDataPubblicazione() == null) ps.setDate(5, null);
+                        else ps.setDate(5, new java.sql.Date(bean.getDataPubblicazione().getTime()));
                         ps.executeUpdate();
-                        try (ResultSet rs = ps.getGeneratedKeys()) {
-                            if (rs.next()) bean.setIdEdizione(rs.getInt(1));
-                        }
                     }
                 }
-                salvaValoriLista(conn, "edizione_autore", "Autore", bean.getIdEdizione(), bean.getAutore());
-                salvaValoriLista(conn, "edizione_categoria", "Categoria", bean.getIdEdizione(), bean.getCategoria());
+                salvaValoriLista(conn, "autore_edizione", "autore", bean.getIsbn(), bean.getAutore());
+                salvaValoriLista(conn, "categoria_edizione", "categoria", bean.getIsbn(), bean.getCategoria());
                 conn.commit();
             } catch (SQLException ex) {
                 conn.rollback();
@@ -66,18 +70,18 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     }
 
     private void salvaValoriLista(Connection conn, String tabella, String colonna,
-                                  int idEdizione, List<String> valori) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + tabella + " WHERE IdEdizione = ?")) {
-            ps.setInt(1, idEdizione);
+                                  String isbn, List<String> valori) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + tabella + " WHERE isbn = ?")) {
+            ps.setString(1, isbn);
             ps.executeUpdate();
         }
         if (valori == null || valori.isEmpty()) return;
 
-        String query = "INSERT INTO " + tabella + " (IdEdizione, " + colonna + ") VALUES (?, ?)";
+        String query = "INSERT INTO " + tabella + " (isbn, " + colonna + ") VALUES (?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(query)) {
             for (String valore : valori) {
                 if (valore == null || valore.isBlank()) continue;
-                ps.setInt(1, idEdizione);
+                ps.setString(1, isbn);
                 ps.setString(2, valore);
                 ps.addBatch();
             }
@@ -87,7 +91,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
 
     @Override
     public synchronized ArrayList<Edizione> doRetrieveAll() throws SQLException {
-        String query = "SELECT * FROM edizione ORDER BY Titolo";
+        String query = "SELECT * FROM edizione ORDER BY titolo";
         ArrayList<Edizione> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -102,10 +106,10 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     }
 
     @Override
-    public synchronized Edizione doRetrieveByKey(Integer key) throws SQLException {
-        String query = "SELECT * FROM edizione WHERE IdEdizione = ?";
+    public synchronized Edizione doRetrieveByKey(String key) throws SQLException {
+        String query = "SELECT * FROM edizione WHERE isbn = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setInt(1, key);
+            ps.setString(1, key);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Edizione edizione = mapResultSetToBean(rs);
@@ -118,7 +122,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     }
 
     public synchronized Edizione doRetrieveByISBN(String isbn) throws SQLException {
-        String query = "SELECT * FROM edizione WHERE ISBN = ?";
+        String query = "SELECT * FROM edizione WHERE isbn = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, isbn);
             try (ResultSet rs = ps.executeQuery()) {
@@ -133,7 +137,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     }
 
     public synchronized boolean doExistISBN(String isbn) throws SQLException {
-        String query = "SELECT IdEdizione FROM edizione WHERE ISBN = ?";
+        String query = "SELECT isbn FROM edizione WHERE isbn = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, isbn);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
@@ -146,13 +150,13 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
 
         StringBuilder query = new StringBuilder("SELECT DISTINCT e.* FROM edizione e WHERE 1 = 1");
         ArrayList<Object> parametri = new ArrayList<>();
-        aggiungiFiltro(query, parametri, "e.Titolo", titolo);
-        aggiungiFiltro(query, parametri, "e.ISBN", isbn);
-        aggiungiFiltro(query, parametri, "e.Editore", editore);
-        aggiungiFiltro(query, parametri, "e.Lingua", lingua);
+        aggiungiFiltro(query, parametri, "e.titolo", titolo);
+        aggiungiFiltro(query, parametri, "e.isbn", isbn);
+        aggiungiFiltro(query, parametri, "e.editore", editore);
+        aggiungiFiltro(query, parametri, "e.lingua", lingua);
 
         if (autore != null && !autore.isEmpty()) {
-            query.append(" AND EXISTS (SELECT 1 FROM edizione_autore ea WHERE ea.IdEdizione = e.IdEdizione AND ea.Autore = ?)");
+            query.append(" AND EXISTS (SELECT 1 FROM autore_edizione ea WHERE ea.isbn = e.isbn AND ea.autore = ?)");
             parametri.add(autore);
         }
         ArrayList<String> categorieValide = new ArrayList<>();
@@ -162,7 +166,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
             }
         }
         if (!categorieValide.isEmpty()) {
-            query.append(" AND EXISTS (SELECT 1 FROM edizione_categoria ec WHERE ec.IdEdizione = e.IdEdizione AND ec.Categoria IN (");
+            query.append(" AND EXISTS (SELECT 1 FROM categoria_edizione ec WHERE ec.isbn = e.isbn AND ec.categoria IN (");
             for (int i = 0; i < categorieValide.size(); i++) {
                 if (i > 0) query.append(", ");
                 query.append("?");
@@ -171,9 +175,9 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
             query.append("))");
         }
         if (Boolean.TRUE.equals(soloDisponibili)) {
-            query.append(" AND EXISTS (SELECT 1 FROM copia c WHERE c.IdEdizione = e.IdEdizione AND c.Stato = 'DISPONIBILE')");
+            query.append(" AND EXISTS (SELECT 1 FROM copia c WHERE c.isbn = e.isbn AND c.stato = 'DISPONIBILE')");
         }
-        query.append(" ORDER BY e.Titolo");
+        query.append(" ORDER BY e.titolo");
 
         ArrayList<Edizione> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query.toString())) {
@@ -199,19 +203,19 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
 
     private void caricaAutoriCategorie(Connection conn, Edizione edizione) throws SQLException {
         ArrayList<String> autori = new ArrayList<>();
-        String queryAutori = "SELECT Autore FROM edizione_autore WHERE IdEdizione = ? ORDER BY Autore";
+        String queryAutori = "SELECT autore FROM autore_edizione WHERE isbn = ? ORDER BY autore";
         try (PreparedStatement ps = conn.prepareStatement(queryAutori)) {
-            ps.setInt(1, edizione.getIdEdizione());
+            ps.setString(1, edizione.getIsbn());
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) autori.add(rs.getString("Autore"));
+                while (rs.next()) autori.add(rs.getString("autore"));
             }
         }
         ArrayList<String> categorie = new ArrayList<>();
-        String queryCategorie = "SELECT Categoria FROM edizione_categoria WHERE IdEdizione = ? ORDER BY Categoria";
+        String queryCategorie = "SELECT categoria FROM categoria_edizione WHERE isbn = ? ORDER BY categoria";
         try (PreparedStatement ps = conn.prepareStatement(queryCategorie)) {
-            ps.setInt(1, edizione.getIdEdizione());
+            ps.setString(1, edizione.getIsbn());
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) categorie.add(rs.getString("Categoria"));
+                while (rs.next()) categorie.add(rs.getString("categoria"));
             }
         }
         edizione.setAutore(autori);
@@ -219,10 +223,10 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     }
 
     @Override
-    public synchronized boolean doDeleteByKey(Integer key) throws SQLException {
-        String query = "DELETE FROM edizione WHERE IdEdizione = ?";
+    public synchronized boolean doDeleteByKey(String key) throws SQLException {
+        String query = "DELETE FROM edizione WHERE isbn = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setInt(1, key);
+            ps.setString(1, key);
             return ps.executeUpdate() > 0;
         }
     }
@@ -230,13 +234,12 @@ public class EdizioneDAO implements GenericDAO<Edizione, Integer> {
     @Override
     public Edizione mapResultSetToBean(ResultSet rs) throws SQLException {
         Edizione edizione = new Edizione();
-        edizione.setIdEdizione(rs.getInt("IdEdizione"));
-        edizione.setIsbn(rs.getString("ISBN"));
-        edizione.setTitolo(rs.getString("Titolo"));
-        edizione.setLingua(rs.getString("Lingua"));
-        java.sql.Date data = rs.getDate("DataPubblicazione");
+        edizione.setIsbn(rs.getString("isbn"));
+        edizione.setTitolo(rs.getString("titolo"));
+        edizione.setLingua(rs.getString("lingua"));
+        java.sql.Date data = rs.getDate("data_pubblicazione");
         edizione.setDataPubblicazione(data == null ? null : new java.util.Date(data.getTime()));
-        edizione.setEditore(rs.getString("Editore"));
+        edizione.setEditore(rs.getString("editore"));
         return edizione;
     }
 }

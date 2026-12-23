@@ -10,7 +10,6 @@ public class Edizione implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private int idEdizione;
     private String isbn;
     private String titolo;
     private ArrayList<String> autore = new ArrayList<>();
@@ -26,7 +25,6 @@ public class Edizione implements Serializable {
                     List<String> autore, String lingua, List<String> categoria,
                     Date dataPubblicazione, String editore) {
         this(isbn, titolo, autore, lingua, categoria, dataPubblicazione, editore);
-        this.idEdizione = idEdizione;
     }
 
     public Edizione(String isbn, String titolo, List<String> autore,
@@ -40,14 +38,6 @@ public class Edizione implements Serializable {
         this.dataPubblicazione = dataPubblicazione == null
                 ? null : new Date(dataPubblicazione.getTime());
         this.editore = editore;
-    }
-
-    public int getIdEdizione() {
-        return idEdizione;
-    }
-
-    public void setIdEdizione(int idEdizione) {
-        this.idEdizione = idEdizione;
     }
 
     public String getIsbn() {
@@ -109,7 +99,7 @@ public class Edizione implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(idEdizione, isbn, titolo, autore, lingua,
+        return Objects.hash(isbn, titolo, autore, lingua,
                 categoria, dataPubblicazione, editore);
     }
 
@@ -122,8 +112,7 @@ public class Edizione implements Serializable {
             return false;
         }
         Edizione other = (Edizione) obj;
-        return idEdizione == other.idEdizione
-                && Objects.equals(isbn, other.isbn)
+        return  Objects.equals(isbn, other.isbn)
                 && Objects.equals(titolo, other.titolo)
                 && Objects.equals(autore, other.autore)
                 && Objects.equals(lingua, other.lingua)
@@ -134,8 +123,7 @@ public class Edizione implements Serializable {
 
     @Override
     public String toString() {
-        return "Edizione{idEdizione=" + idEdizione
-                + ", isbn='" + isbn + '\''
+        return "Edizione{isbn='" + isbn + '\''
                 + ", titolo='" + titolo + '\''
                 + ", autore=" + autore
                 + ", lingua='" + lingua + '\''

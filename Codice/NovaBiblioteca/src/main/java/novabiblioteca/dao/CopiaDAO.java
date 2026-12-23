@@ -21,22 +21,22 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
 
     @Override
     public synchronized void doSaveOrUpdate(Copia bean) throws SQLException {
-        String queryUpdate = "UPDATE copia SET Stato = ?, IdEdizione = ? WHERE IdCopia = ?";
-        String querySave = "INSERT INTO copia (Stato, IdEdizione) VALUES (?, ?)";
+        String queryUpdate = "UPDATE copia SET stato = ?, isbn = ? WHERE id_copia = ?";
+        String querySave = "INSERT INTO copia (stato, isbn) VALUES (?, ?)";
         if (bean.getEdizione() == null) throw new SQLException("La copia deve essere associata a un'edizione.");
 
         try (Connection conn = ds.getConnection()) {
             if (bean.getIdCopia() > 0) {
                 try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
                     ps.setString(1, bean.getStato().name());
-                    ps.setInt(2, bean.getEdizione().getIdEdizione());
+                    ps.setString(2, bean.getEdizione().getIsbn());
                     ps.setInt(3, bean.getIdCopia());
                     ps.executeUpdate();
                 }
             } else {
                 try (PreparedStatement ps = conn.prepareStatement(querySave, PreparedStatement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, bean.getStato().name());
-                    ps.setInt(2, bean.getEdizione().getIdEdizione());
+                    ps.setString(2, bean.getEdizione().getIsbn());
                     ps.executeUpdate();
                     try (ResultSet rs = ps.getGeneratedKeys()) {
                         if (rs.next()) bean.setIdCopia(rs.getInt(1));
@@ -48,7 +48,7 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
 
     @Override
     public synchronized ArrayList<Copia> doRetrieveAll() throws SQLException {
-        String query = "SELECT * FROM copia ORDER BY IdCopia";
+        String query = "SELECT * FROM copia ORDER BY id_copia";
         ArrayList<Copia> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -60,7 +60,7 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
 
     @Override
     public synchronized Copia doRetrieveByKey(Integer key) throws SQLException {
-        String query = "SELECT * FROM copia WHERE IdCopia = ?";
+        String query = "SELECT * FROM copia WHERE id_copia = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, key);
             try (ResultSet rs = ps.executeQuery()) {
@@ -70,11 +70,11 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
         return null;
     }
 
-    public synchronized ArrayList<Copia> doRetrieveByEdizione(int idEdizione) throws SQLException {
-        String query = "SELECT * FROM copia WHERE IdEdizione = ? AND Stato <> 'INATTIVA' ORDER BY IdCopia";
+    public synchronized ArrayList<Copia> doRetrieveByEdizione(String isbn) throws SQLException {
+        String query = "SELECT * FROM copia WHERE isbn = ? AND stato <> 'INATTIVA' ORDER BY id_copia";
         ArrayList<Copia> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setInt(1, idEdizione);
+            ps.setString(1, isbn);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) lista.add(mapResultSetToBean(rs));
             }
@@ -82,10 +82,10 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
         return lista;
     }
 
-    public synchronized Copia doRetrievePrimaDisponibileByEdizione(int idEdizione) throws SQLException {
-        String query = "SELECT * FROM copia WHERE IdEdizione = ? AND Stato = 'DISPONIBILE' ORDER BY IdCopia LIMIT 1";
+    public synchronized Copia doRetrievePrimaDisponibileByEdizione(String isbn) throws SQLException {
+        String query = "SELECT * FROM copia WHERE isbn = ? AND stato = 'DISPONIBILE' ORDER BY id_copia LIMIT 1";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setInt(1, idEdizione);
+            ps.setString(1, isbn);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return mapResultSetToBean(rs);
             }
@@ -93,17 +93,17 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
         return null;
     }
 
-    public synchronized boolean doExistsDisponibileByEdizione(int idEdizione) throws SQLException {
-        String query = "SELECT IdCopia FROM copia WHERE IdEdizione = ? AND Stato = 'DISPONIBILE' LIMIT 1";
+    public synchronized boolean doExistsDisponibileByEdizione(String isbn) throws SQLException {
+        String query = "SELECT id_copia FROM copia WHERE isbn = ? AND stato = 'DISPONIBILE' LIMIT 1";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setInt(1, idEdizione);
+            ps.setString(1, isbn);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
 
     @Override
     public synchronized boolean doDeleteByKey(Integer key) throws SQLException {
-        String query = "DELETE FROM copia WHERE IdCopia = ?";
+        String query = "DELETE FROM copia WHERE id_copia = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, key);
             return ps.executeUpdate() > 0;
@@ -113,10 +113,10 @@ public class CopiaDAO implements GenericDAO<Copia, Integer> {
     @Override
     public Copia mapResultSetToBean(ResultSet rs) throws SQLException {
         Copia copia = new Copia();
-        copia.setIdCopia(rs.getInt("IdCopia"));
-        copia.setStato(StatoCopia.valueOf(rs.getString("Stato")));
+        copia.setIdCopia(rs.getInt("id_copia"));
+        copia.setStato(StatoCopia.valueOf(rs.getString("stato")));
         Edizione edizione = new Edizione();
-        edizione.setIdEdizione(rs.getInt("IdEdizione"));
+        edizione.setIsbn(rs.getString("isbn"));
         copia.setEdizione(edizione);
         return copia;
     }

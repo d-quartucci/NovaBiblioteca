@@ -10,22 +10,22 @@ public class Restituzione implements Serializable {
 
     private int idRestituzione;
     private Date dataRestituzione;
-    private int giorniRitardoRestituzioni;
-    private AccountOperatore sospesoDa;
+    private int giorniRitardoRestituzione;
+    private AccountOperatore registrataDa;
     private Prestito prestito;
 
     public Restituzione() {
     }
 
-    public Restituzione(int idRestituzione, Date dataRestituzione, int giorniRitardoRestituzioni) {
-        this(dataRestituzione, giorniRitardoRestituzioni);
+    public Restituzione(int idRestituzione, Date dataRestituzione, int giorniRitardoRestituzione) {
+        this(dataRestituzione, giorniRitardoRestituzione);
         this.idRestituzione = idRestituzione;
     }
 
-    public Restituzione(Date dataRestituzione, int giorniRitardoRestituzioni) {
+    public Restituzione(Date dataRestituzione, int giorniRitardoRestituzione) {
         this.dataRestituzione = dataRestituzione == null
                 ? null : new Date(dataRestituzione.getTime());
-        this.giorniRitardoRestituzioni = giorniRitardoRestituzioni;
+        this.giorniRitardoRestituzione = giorniRitardoRestituzione;
     }
 
     public int getIdRestituzione() {
@@ -56,20 +56,20 @@ public class Restituzione implements Serializable {
                 ? null : new Date(dataRestituzione.getTime());
     }
 
-    public int getGiorniRitardoRestituzioni() {
-        return giorniRitardoRestituzioni;
+    public int getGiorniRitardoRestituzione() {
+        return giorniRitardoRestituzione;
     }
 
-    public void setGiorniRitardoRestituzioni(int giorniRitardoRestituzioni) {
-        this.giorniRitardoRestituzioni = giorniRitardoRestituzioni;
+    public void setGiorniRitardoRestituzione(int giorniRitardoRestituzione) {
+        this.giorniRitardoRestituzione = giorniRitardoRestituzione;
     }
 
-    public AccountOperatore getSospesoDa() {
-        return sospesoDa;
+    public AccountOperatore getRegistrataDa() {
+        return registrataDa;
     }
 
-    public void setSospesoDa(AccountOperatore sospesoDa) {
-        this.sospesoDa = sospesoDa;
+    public void setRegistrataDa(AccountOperatore registrataDa) {
+        this.registrataDa = registrataDa;
     }
 
     public Prestito getPrestito() {
@@ -83,7 +83,7 @@ public class Restituzione implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(idRestituzione, dataRestituzione,
-                giorniRitardoRestituzioni, sospesoDa);
+                giorniRitardoRestituzione, registrataDa);
     }
 
     @Override
@@ -96,15 +96,15 @@ public class Restituzione implements Serializable {
         }
         Restituzione other = (Restituzione) obj;
         return idRestituzione == other.idRestituzione
-                && giorniRitardoRestituzioni == other.giorniRitardoRestituzioni
+                && giorniRitardoRestituzione == other.giorniRitardoRestituzione
                 && Objects.equals(dataRestituzione, other.dataRestituzione)
-                && Objects.equals(sospesoDa, other.sospesoDa);
+                && Objects.equals(registrataDa, other.registrataDa);
     }
 
     @Override
     public String toString() {
         return "Restituzione{idRestituzione=" + idRestituzione
                 + ", dataRestituzione=" + dataRestituzione
-                + ", giorniRitardoRestituzioni=" + giorniRitardoRestituzioni + '}';
+                + ", giorniRitardoRestituzione=" + giorniRitardoRestituzione + '}';
     }
 }

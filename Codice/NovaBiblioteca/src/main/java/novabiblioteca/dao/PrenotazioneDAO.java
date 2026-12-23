@@ -16,11 +16,11 @@ import javax.sql.DataSource;
 public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
 
     private DataSource ds;
-    private static final String QUERY_JOIN = "SELECT p.IdPrenotazione, p.DataInizio, p.DataFine, "
-            + "l.IdLettore AS LettoreId, l.CodiceFiscale AS LettoreCF, l.Nome AS LettoreNome, l.Cognome AS LettoreCognome, "
-            + "c.IdCopia, c.Stato, c.IdEdizione FROM prenotazione p "
-            + "INNER JOIN lettore l ON p.IdLettore = l.IdLettore "
-            + "INNER JOIN copia c ON p.IdCopia = c.IdCopia ";
+    private static final String QUERY_JOIN = "SELECT p.id_prenotazione, p.data_inizio, p.data_fine, "
+            + "l.codice_fiscale AS LettoreCF, l.nome AS LettoreNome, l.cognome AS LettoreCognome, "
+            + "c.id_copia, c.stato, c.isbn FROM prenotazione p "
+            + "INNER JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
+            + "INNER JOIN copia c ON p.id_copia = c.id_copia ";
 
     public PrenotazioneDAO(DataSource ds) {
         this.ds = ds;
@@ -28,8 +28,8 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
 
     @Override
     public synchronized void doSaveOrUpdate(Prenotazione bean) throws SQLException {
-        String queryUpdate = "UPDATE prenotazione SET DataInizio = ?, DataFine = ?, IdLettore = ?, IdCopia = ? WHERE IdPrenotazione = ?";
-        String querySave = "INSERT INTO prenotazione (DataInizio, DataFine, IdLettore, IdCopia) VALUES (?, ?, ?, ?)";
+        String queryUpdate = "UPDATE prenotazione SET data_inizio = ?, data_fine = ?, codice_fiscale = ?, id_copia = ? WHERE id_prenotazione = ?";
+        String querySave = "INSERT INTO prenotazione (data_inizio, data_fine, codice_fiscale, id_copia) VALUES (?, ?, ?, ?)";
         if (bean.getPrenotante() == null || bean.getPrenotante().getCodiceFiscale() == null || bean.getCopiaPrenotata() == null) {
             throw new SQLException("Prenotazione priva di lettore o copia associata.");
         }
@@ -66,7 +66,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     public synchronized ArrayList<Prenotazione> doRetrieveAll() throws SQLException {
         ArrayList<Prenotazione> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
-             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.DataInizio DESC");
+             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio DESC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapResultSetToBean(rs));
         }
@@ -75,7 +75,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
 
     @Override
     public synchronized Prenotazione doRetrieveByKey(Integer key) throws SQLException {
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.IdPrenotazione = ?")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.id_prenotazione = ?")) {
             ps.setInt(1, key);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return mapResultSetToBean(rs);
@@ -85,7 +85,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     }
 
     public synchronized ArrayList<Prenotazione> doRetrieveAttiveByCodiceFiscale(String codiceFiscale) throws SQLException {
-        String query = QUERY_JOIN + " WHERE l.CodiceFiscale = ? AND (p.DataFine IS NULL OR p.DataFine >= CURRENT_DATE) ORDER BY p.DataInizio";
+        String query = QUERY_JOIN + " WHERE l.codice_fiscale = ? AND p.data_fine >= CURRENT_DATE ORDER BY p.data_inizio";
         ArrayList<Prenotazione> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, codiceFiscale);
@@ -97,7 +97,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     }
 
     public synchronized Prenotazione doRetrieveAttivaByCopia(int idCopia) throws SQLException {
-        String query = QUERY_JOIN + " WHERE c.IdCopia = ? AND (p.DataFine IS NULL OR p.DataFine >= CURRENT_DATE)";
+        String query = QUERY_JOIN + " WHERE c.id_copia = ? AND p.data_fine >= CURRENT_DATE";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, idCopia);
             try (ResultSet rs = ps.executeQuery()) {
@@ -109,7 +109,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
 
     @Override
     public synchronized boolean doDeleteByKey(Integer key) throws SQLException {
-        String query = "DELETE FROM prenotazione WHERE IdPrenotazione = ?";
+        String query = "DELETE FROM prenotazione WHERE id_prenotazione = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, key);
             return ps.executeUpdate() > 0;
@@ -119,9 +119,9 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     @Override
     public Prenotazione mapResultSetToBean(ResultSet rs) throws SQLException {
         Prenotazione prenotazione = new Prenotazione();
-        prenotazione.setIdPrenotazione(rs.getInt("IdPrenotazione"));
-        java.sql.Date dataInizio = rs.getDate("DataInizio");
-        java.sql.Date dataFine = rs.getDate("DataFine");
+        prenotazione.setIdPrenotazione(rs.getInt("id_prenotazione"));
+        java.sql.Date dataInizio = rs.getDate("data_inizio");
+        java.sql.Date dataFine = rs.getDate("data_fine");
         prenotazione.setDataInizio(dataInizio == null ? null : new java.util.Date(dataInizio.getTime()));
         prenotazione.setDataFine(dataFine == null ? null : new java.util.Date(dataFine.getTime()));
 
@@ -132,21 +132,21 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         prenotazione.setPrenotante(lettore);
 
         Copia copia = new Copia();
-        copia.setIdCopia(rs.getInt("IdCopia"));
-        copia.setStato(StatoCopia.valueOf(rs.getString("Stato")));
+        copia.setIdCopia(rs.getInt("id_copia"));
+        copia.setStato(StatoCopia.valueOf(rs.getString("stato")));
         Edizione edizione = new Edizione();
-        edizione.setIdEdizione(rs.getInt("IdEdizione"));
+        edizione.setIsbn(rs.getString("isbn"));
         copia.setEdizione(edizione);
         prenotazione.setCopiaPrenotata(copia);
         return prenotazione;
     }
-    
+
     //per l'autodelete delle prenotazioni scadute
     public synchronized ArrayList<Prenotazione> doRetrieveScadute() throws SQLException {
         String query = QUERY_JOIN
-                + " WHERE p.DataFine IS NOT NULL AND p.DataFine < CURRENT_DATE"
-                + " ORDER BY p.DataFine";
-        
+                + " WHERE p.data_fine < CURRENT_DATE"
+                + " ORDER BY p.data_fine";
+
         ArrayList<Prenotazione> lista = new ArrayList<>();
 
         try (Connection conn = ds.getConnection();

@@ -17,13 +17,14 @@ import javax.sql.DataSource;
 public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     private DataSource ds;
-    private static final String QUERY_JOIN = "SELECT p.*, l.IdLettore AS LettoreId, l.CodiceFiscale AS LettoreCF, "
-            + "l.Nome AS LettoreNome, l.Cognome AS LettoreCognome, c.IdCopia AS CopiaId, c.Stato AS CopiaStato, "
-            + "c.IdEdizione, a.IdAccount AS OperatoreId, a.Email AS OperatoreEmail, a.Password AS OperatorePassword, "
-            + "r.IdRestituzione, r.DataRestituzione, r.GiorniRitardoRestituzioni "
-            + "FROM prestito p INNER JOIN lettore l ON p.IdLettore = l.IdLettore "
-            + "INNER JOIN copia c ON p.IdCopia = c.IdCopia LEFT JOIN account a ON p.SospesoDa = a.IdAccount "
-            + "LEFT JOIN restituzione r ON r.IdPrestito = p.IdPrestito ";
+    private static final String QUERY_JOIN = "SELECT p.*, l.codice_fiscale AS LettoreCF, "
+            + "l.nome AS LettoreNome, l.cognome AS LettoreCognome, c.id_copia AS CopiaId, c.stato AS CopiaStato, "
+            + "c.isbn, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword, "
+            + "r.id_restituzione AS IdRestituzione, r.data_restituzione AS DataRestituzione, r.ritardo "
+            + "FROM prestito p INNER JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
+            + "INNER JOIN copia c ON p.id_copia = c.id_copia LEFT JOIN account_operatore ao ON p.id_operatore = ao.id_account "
+            + "LEFT JOIN account a ON ao.id_account = a.id_account "
+            + "LEFT JOIN restituzione r ON r.id_prestito = p.id_prestito ";
 
     public PrestitoDAO(DataSource ds) {
         this.ds = ds;
@@ -31,9 +32,9 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     @Override
     public synchronized void doSaveOrUpdate(Prestito bean) throws SQLException {
-        String queryUpdate = "UPDATE prestito SET DataInizio = ?, DataScadenza = ?, IsAttiva = ?, IdLettore = ?, IdCopia = ?, SospesoDa = ? WHERE IdPrestito = ?";
-        String querySave = "INSERT INTO prestito (DataInizio, DataScadenza, IsAttiva, IdLettore, IdCopia, SospesoDa) VALUES (?, ?, ?, ?, ?, ?)";
-        if (bean.getLettore() == null || bean.getLettore().getId() == null || bean.getCopia() == null) {
+        String queryUpdate = "UPDATE prestito SET data_inizio = ?, data_scadenza = ?, attivo = ?, codice_fiscale = ?, id_copia = ?, id_operatore = ? WHERE id_prestito = ?";
+        String querySave = "INSERT INTO prestito (data_inizio, data_scadenza, attivo, codice_fiscale, id_copia, id_operatore) VALUES (?, ?, ?, ?, ?, ?)";
+        if (bean.getLettore() == null || bean.getLettore().getCodiceFiscale() == null || bean.getCopia() == null) {
             throw new SQLException("Il prestito deve avere un lettore e una copia associati.");
         }
 
@@ -62,17 +63,17 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         if (bean.getDataScadenza() == null) ps.setDate(2, null);
         else ps.setDate(2, new java.sql.Date(bean.getDataScadenza().getTime()));
         ps.setBoolean(3, bean.isAttiva());
-        ps.setLong(4, bean.getLettore().getId());
+        ps.setString(4, bean.getLettore().getCodiceFiscale());
         ps.setInt(5, bean.getCopia().getIdCopia());
-        if (bean.getSospesoDa() == null) ps.setNull(6, java.sql.Types.INTEGER);
-        else ps.setInt(6, bean.getSospesoDa().getIdAccount());
+        if (bean.getRegistratoDa() == null) ps.setNull(6, java.sql.Types.INTEGER);
+        else ps.setInt(6, bean.getRegistratoDa().getIdAccount());
     }
 
     @Override
     public synchronized ArrayList<Prestito> doRetrieveAll() throws SQLException {
         ArrayList<Prestito> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
-             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.DataInizio DESC");
+             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio DESC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapResultSetToBean(rs));
         }
@@ -81,7 +82,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     @Override
     public synchronized Prestito doRetrieveByKey(Integer key) throws SQLException {
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.IdPrestito = ?")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.id_prestito = ?")) {
             ps.setInt(1, key);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return mapResultSetToBean(rs);
@@ -92,7 +93,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     public synchronized ArrayList<Prestito> doRetrieveByCodiceFiscale(String codiceFiscale) throws SQLException {
         ArrayList<Prestito> lista = new ArrayList<>();
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE l.CodiceFiscale = ? ORDER BY p.DataInizio DESC")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE l.codice_fiscale = ? ORDER BY p.data_inizio DESC")) {
             ps.setString(1, codiceFiscale);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) lista.add(mapResultSetToBean(rs));
@@ -102,7 +103,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     }
 
     public synchronized boolean doExistsByKey(Integer idPrestito) throws SQLException {
-        String query = "SELECT IdPrestito FROM prestito WHERE IdPrestito = ?";
+        String query = "SELECT id_prestito FROM prestito WHERE id_prestito = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, idPrestito);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
@@ -111,7 +112,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     @Override
     public synchronized boolean doDeleteByKey(Integer key) throws SQLException {
-        String query = "DELETE FROM prestito WHERE IdPrestito = ?";
+        String query = "DELETE FROM prestito WHERE id_prestito = ?";
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, key);
             return ps.executeUpdate() > 0;
@@ -121,15 +122,14 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     @Override
     public Prestito mapResultSetToBean(ResultSet rs) throws SQLException {
         Prestito prestito = new Prestito();
-        prestito.setIdPrestito(rs.getInt("IdPrestito"));
-        java.sql.Date dataInizio = rs.getDate("DataInizio");
-        java.sql.Date dataScadenza = rs.getDate("DataScadenza");
+        prestito.setIdPrestito(rs.getInt("id_prestito"));
+        java.sql.Date dataInizio = rs.getDate("data_inizio");
+        java.sql.Date dataScadenza = rs.getDate("data_scadenza");
         prestito.setDataInizio(dataInizio == null ? null : new java.util.Date(dataInizio.getTime()));
         prestito.setDataScadenza(dataScadenza == null ? null : new java.util.Date(dataScadenza.getTime()));
-        prestito.setIsAttiva(rs.getBoolean("IsAttiva"));
+        prestito.setIsAttiva(rs.getBoolean("attivo"));
 
         LettoreRegistrato lettore = new LettoreRegistrato();
-        lettore.setId(rs.getLong("LettoreId"));
         lettore.setCodiceFiscale(rs.getString("LettoreCF"));
         lettore.setNome(rs.getString("LettoreNome"));
         lettore.setCognome(rs.getString("LettoreCognome"));
@@ -139,13 +139,13 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         copia.setIdCopia(rs.getInt("CopiaId"));
         copia.setStato(StatoCopia.valueOf(rs.getString("CopiaStato")));
         Edizione edizione = new Edizione();
-        edizione.setIdEdizione(rs.getInt("IdEdizione"));
+        edizione.setIsbn(rs.getString("isbn"));
         copia.setEdizione(edizione);
         prestito.setCopia(copia);
 
         int idOperatore = rs.getInt("OperatoreId");
         if (!rs.wasNull()) {
-            prestito.setSospesoDa(new AccountOperatore(idOperatore,
+            prestito.setRegistratoDa(new AccountOperatore(idOperatore,
                     rs.getString("OperatoreEmail"), rs.getString("OperatorePassword")));
         }
         int idRestituzione = rs.getInt("IdRestituzione");
@@ -154,7 +154,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
             restituzione.setIdRestituzione(idRestituzione);
             java.sql.Date data = rs.getDate("DataRestituzione");
             restituzione.setDataRestituzione(data == null ? null : new java.util.Date(data.getTime()));
-            restituzione.setGiorniRitardoRestituzioni(rs.getInt("GiorniRitardoRestituzioni"));
+            restituzione.setGiorniRitardoRestituzione(rs.getInt("ritardo"));
             prestito.setRestituzione(restituzione);
         }
         return prestito;

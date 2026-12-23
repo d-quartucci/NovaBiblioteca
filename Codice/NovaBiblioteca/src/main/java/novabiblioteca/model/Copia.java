@@ -72,6 +72,6 @@ public class Copia implements Serializable {
     @Override
     public String toString() {
         return "Copia{idCopia=" + idCopia + ", stato=" + stato
-                + ", idEdizione=" + (edizione == null ? null : edizione.getIdEdizione()) + '}';
+                + ", idEdizione=" + (edizione == null ? null : edizione.getIsbn()) + '}';
     }
 }
