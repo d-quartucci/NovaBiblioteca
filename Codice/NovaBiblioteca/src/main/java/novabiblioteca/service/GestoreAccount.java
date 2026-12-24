@@ -105,7 +105,7 @@ public class GestoreAccount {
         return passwordTemporanea;
     }
 
-    public boolean ricercaAccount(String codiceFiscale) throws SQLException {
+    public boolean verificaAccount(String codiceFiscale) throws SQLException {
         return accountDAO.doExistAccountLettore(codiceFiscale);
     }
 
