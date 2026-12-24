@@ -21,10 +21,11 @@ public class RestituzioneDAO implements GenericDAO<Restituzione, Integer> {
     private static final String QUERY_JOIN = "SELECT r.*, p.data_inizio AS PrestitoDataInizio, p.data_scadenza, "
             + "p.attivo, p.id_prestito, p.codice_fiscale AS LettoreCF, "
             + "l.nome AS LettoreNome, l.cognome AS LettoreCognome, p.id_copia AS IdCopia, c.stato AS CopiaStato, "
-            + "c.isbn, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword "
+            + "c.isbn, e.titolo AS EdizioneTitolo, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword "
             + "FROM restituzione r INNER JOIN prestito p ON r.id_prestito = p.id_prestito "
-            + "INNER JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
+            + "LEFT JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
             + "INNER JOIN copia c ON p.id_copia = c.id_copia "
+            + "INNER JOIN edizione e ON c.isbn = e.isbn "
             + "LEFT JOIN account_operatore ao ON r.id_operatore = ao.id_account "
             + "LEFT JOIN account a ON ao.id_account = a.id_account ";
 
@@ -100,7 +101,7 @@ public class RestituzioneDAO implements GenericDAO<Restituzione, Integer> {
 
     public synchronized ArrayList<Restituzione> doRetrieveByCodiceFiscale(String codiceFiscale) throws SQLException {
         ArrayList<Restituzione> lista = new ArrayList<>();
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE l.codice_fiscale = ? ORDER BY r.data_restituzione DESC")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.codice_fiscale = ? ORDER BY r.data_restituzione DESC")) {
             ps.setString(1, codiceFiscale);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) lista.add(mapResultSetToBean(rs));
@@ -145,6 +146,7 @@ public class RestituzioneDAO implements GenericDAO<Restituzione, Integer> {
         copia.setStato(StatoCopia.valueOf(rs.getString("CopiaStato")));
         Edizione edizione = new Edizione();
         edizione.setIsbn(rs.getString("isbn"));
+        edizione.setTitolo(rs.getString("EdizioneTitolo"));
         copia.setEdizione(edizione);
         prestito.setCopia(copia);
         restituzione.setPrestito(prestito);

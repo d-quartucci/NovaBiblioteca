@@ -18,7 +18,7 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
     private static final String QUERY_JOIN = "SELECT s.*, l.codice_fiscale AS LettoreCF, "
             + "l.nome AS LettoreNome, l.cognome AS LettoreCognome, a.id_account AS OperatoreId, "
             + "a.email AS OperatoreEmail, a.password_hash AS OperatorePassword FROM sospensione s "
-            + "INNER JOIN lettore_registrato l ON s.codice_fiscale = l.codice_fiscale "
+            + "LEFT JOIN lettore_registrato l ON s.codice_fiscale = l.codice_fiscale "
             + "LEFT JOIN account_operatore ao ON s.id_operatore = ao.id_account "
             + "LEFT JOIN account a ON ao.id_account = a.id_account ";
 
@@ -89,7 +89,7 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
 
     public synchronized ArrayList<Sospensione> doRetrieveByCodiceFiscale(String codiceFiscale) throws SQLException {
         ArrayList<Sospensione> lista = new ArrayList<>();
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE l.codice_fiscale = ? ORDER BY s.data_inizio DESC")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE s.codice_fiscale = ? ORDER BY s.data_inizio DESC")) {
             ps.setString(1, codiceFiscale);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) lista.add(mapResultSetToBean(rs));
@@ -102,8 +102,7 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
 
         String query = "SELECT s.id_sospensione "
                 + "FROM sospensione s "
-                + "INNER JOIN lettore_registrato l ON s.codice_fiscale = l.codice_fiscale "
-                + "WHERE l.codice_fiscale = ? "
+                + "WHERE s.codice_fiscale = ? "
                 + "AND s.stato = 'ATTIVA' "
                 + "AND (s.data_fine IS NULL OR s.data_fine >= CURRENT_DATE) " //magari lo scheduler non ha ancora controllato la fine della sospensione.
                 + "LIMIT 1";
@@ -158,7 +157,7 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
     public synchronized ArrayList<Sospensione> doRetrieveAttiveByCodiceFiscale(String codiceFiscale) // attive: aggettivo qualificativo, femminile, plurale.
              throws SQLException {
         String query = QUERY_JOIN
-                + " WHERE l.codice_fiscale = ? "
+                + " WHERE s.codice_fiscale = ? "
                 + "AND s.stato = 'ATTIVA' "
                 + "AND (s.data_fine IS NULL OR s.data_fine >= CURRENT_DATE) "
                 + "ORDER BY s.data_inizio DESC";

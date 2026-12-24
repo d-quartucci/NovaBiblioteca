@@ -18,10 +18,10 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     private DataSource ds;
     private static final String QUERY_JOIN = "SELECT p.id_prenotazione, p.data_inizio, p.data_fine, "
             + "l.codice_fiscale AS LettoreCF, l.nome AS LettoreNome, l.cognome AS LettoreCognome, "
-            + "c.id_copia, c.stato, c.isbn FROM prenotazione p "
-            + "INNER JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
-            + "INNER JOIN copia c ON p.id_copia = c.id_copia ";
-
+            + "c.id_copia, c.stato, c.isbn, e.titolo AS EdizioneTitolo FROM prenotazione p "
+            + "LEFT JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
+            + "INNER JOIN copia c ON p.id_copia = c.id_copia "
+            + "INNER JOIN edizione e ON c.isbn = e.isbn ";
     public PrenotazioneDAO(DataSource ds) {
         this.ds = ds;
     }
@@ -136,6 +136,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         copia.setStato(StatoCopia.valueOf(rs.getString("stato")));
         Edizione edizione = new Edizione();
         edizione.setIsbn(rs.getString("isbn"));
+        edizione.setTitolo(rs.getString("EdizioneTitolo"));
         copia.setEdizione(edizione);
         prenotazione.setCopiaPrenotata(copia);
         return prenotazione;

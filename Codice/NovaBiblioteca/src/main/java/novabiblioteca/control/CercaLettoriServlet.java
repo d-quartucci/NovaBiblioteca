@@ -29,7 +29,6 @@ public class CercaLettoriServlet extends HttpServlet {
 
 		String codiceFiscale = request.getParameter("CFLettore");
 		
-		
         // 1) controllo solo sulla lunghezza, maiuscole/minuscole non contano
         if (codiceFiscale == null || codiceFiscale.trim().length() != 16) {
             request.setAttribute("errore", "Il codice fiscale deve avere 16 caratteri.");

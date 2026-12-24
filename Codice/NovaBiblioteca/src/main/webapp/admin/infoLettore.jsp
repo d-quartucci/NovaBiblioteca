@@ -10,8 +10,8 @@
 		<c:if test = "${registrato}">
          	<h1>${lettore.nome} ${lettore.cognome}</h1>
         </c:if>
-         <p>Codice fiscale: ${lettore.codiceFiscale}</p>
-         <p>Stato: ${statoSospensione ? 'Sospeso' : 'Attivo'}</p>
+        <p>Codice fiscale: ${codiceFiscale}</p>
+        <p>Stato: ${statoSospensione ? 'Sospeso' : 'Attivo'}</p>
 	</section>
     <section class="azioniLettore">
     
@@ -27,9 +27,7 @@
         <c:if test="${registrato}">
             <form action="${pageContext.request.contextPath}/admin/ModificaLettoreServlet"  method="POST">
                 <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}">
-				<button type="submit" class="bottoneModifica">
-                    Modifica
-                </button>
+				<button type="submit" class="bottoneModifica">Modifica</button>
             </form>
 		</c:if>
 		
@@ -37,9 +35,7 @@
         <c:if test="${not statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/SospendiLettoreServlet"  method="POST">
                  <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
-                 <button type="submit" class="bottoneSospendi">
-                      Sospendi
-                 </button>
+                 <button type="submit" class="bottoneSospendi">Sospendi</button>
             </form>
         </c:if>
 
@@ -47,29 +43,70 @@
         <c:if test="${statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/RevocaSospensioneServlet"  method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
-                  <button type="submit" class="bottoneRevoca">
-                      Revoca
-                  </button>
+                  <button type="submit" class="bottoneRevoca">Revoca</button>
             </form>
         </c:if>
     </section>	
 	<main class= "contenitore">
-			 	 				<!-- PRESTITI -->
-        <section class="Prestiti">
-            <h2>Prestiti</h2>
+		 				<!--PRENOTAZIONI -->
+		<c:if test="${registrato}">							
+			 <section class="Prenotazioni">
+			 	<h2>Prenotazioni</h2>
+	            <c:if test="${empty prenotazioni}">
+	                <p>Nessuna prenotazione presente</p>
+	            </c:if>
+					<c:forEach var="pr" items="${prenotazioni}">
+					     <form action="${pageContext.request.contextPath}/admin/RegistraPrestitoServlet" method="POST">
+					         <input type="hidden" name="idCopia" value="${pr.copiaPrenotata.idCopia}">
+					         <button type="submit" class="prenotazione">
+					             <div class="Info">
+					                 <p>Edizione: ${pr.copiaPrenotata.edizione.titolo}</p><br>
+					                 <p>Dal ${pr.dataInizio} Al ${pr.dataFine}</p>
+					                 <br>
+					                 <br>
+					             </div>
+					         </button>
+					     </form>
+					</c:forEach>
+			 </section>			
+		</c:if>
+			 	 			<!-- PRESTITI -->
+		<section class="Prestiti">
+		 	<h2>Prestiti</h2>
             <c:if test="${empty prestiti}">
                 <p>Nessun prestito presente</p>
             </c:if>
-            <c:forEach var="p" items="${prestiti}">
-                <div class="Info">
-                    <p>Edizione: ${p.copia.edizione.titolo}</p><br>
-                    <p>Dal ${p.dataInizio} al ${p.dataScadenza}</p>
-                    <br>
-                    <br>
-                </div>
-            </c:forEach>
-        </section>
-		 					<!--PRENOTAZIONI --><!--RESTITUZIONI -->
+		        <c:forEach var="p" items="${prestiti}">
+		        	 <c:set var="restituito" value="${false}"/>
+		             <c:forEach var="r" items="${restituzioni}">
+		            	 <c:if test="${r.prestito.idPrestito == p.idPrestito}">
+               	 			<c:set var="restituito" value="${true}" />
+            			</c:if>
+		            </c:forEach>
+		            <c:if test="${restituito}">
+				        <div class="Info">
+				            <p>Edizione: ${p.copia.edizione.titolo}</p><br>
+				            <p>Dal ${p.dataInizio} Al ${p.dataScadenza}</p>
+				            <br>
+				        	<br>
+				    	</div>
+				    </c:if>
+				    <c:if test="${!restituito}">
+				       <form action="${pageContext.request.contextPath}/admin/RegistraRestituzioneServlet" method="POST">
+				            <input type="hidden" name="idCopia" value="${p.copia.idCopia}">
+				           	<button type="submit" class="perestito">
+						          <div class="Info">
+						              <p>Edizione: ${p.copia.edizione.titolo}</p><br>
+						              <p>Dal ${p.dataInizio} Al ${p.dataScadenza}</p>
+						              <br>
+						              <br>
+						          </div>
+					        </button>
+					    </form>
+				    </c:if>
+		         </c:forEach>
+		 </section>
+		 					<!--RESTITUZIONI -->
 		 <section class="Restituzioni">
 		 	<h2>Restituzioni</h2>
             <c:if test="${empty restituzioni}">
@@ -77,30 +114,14 @@
             </c:if>
             <c:forEach var="r" items="${restituzioni}">
                 <div class="Info">
-                 <p>Restituito il ${r.dataRestituzione}</p><br>
-                 <p>Ritardo di ${r.giorniRitardoRestituzione}</p><br>
-                 <p>Edizione: ${r.prestito.copia.edizione.titolo}</p>
-                 <br>
-                 <br>
+                	<p>Restituito il ${r.dataRestituzione}</p><br>
+                	<p>Ritardo di ${r.giorniRitardoRestituzione}</p><br>
+                	<p>Edizione: ${r.prestito.copia.edizione.titolo}</p>
+                	<br>
+                	<br>
                 </div>
             </c:forEach>
 		 </section>
-		 				<!--PRENOTAZIONI -->
-		 <c:if test="${registrato}">							
-            <section class="Prenotazioni">
-                <h2>Prenotazioni</h2>
-                <c:if test="${empty prenotazioni}">
-                    <p>Nessuna prenotazione presente</p>
-                </c:if>
-                <c:forEach var="pr" items="${prenotazioni}">
-                    <div class="Info">
-                        <p>Edizione: ${pr.copia.edizione.titolo}</p><br>
-                        <p>Dal ${pr.dataInizio} al ${pr.dataFine}</p>
-                        <br><br>
-                    </div>
-                </c:forEach>
-            </section>
-		 </c:if>
 						<!--SOSPENSIONI -->
 		 <section class="Sospensioni">
 		 	<h2>Sospensioni</h2>
@@ -109,8 +130,8 @@
             </c:if>
             <c:forEach var="s" items="${sospensioni}">
                 <div class="Info">
-                 <p>Dal ${s.dataInizio} al ${s.dataFine}</p>
-                 <p>Motivazione: ${s.motivazione}</p><br>
+                	<p>Dal ${s.dataInizio} Al ${s.dataFine}</p>
+                	<p>Motivazione: ${s.motivazione}</p><br>
                 </div>
             </c:forEach>
 		 </section>

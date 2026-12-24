@@ -19,10 +19,12 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     private DataSource ds;
     private static final String QUERY_JOIN = "SELECT p.*, l.codice_fiscale AS LettoreCF, "
             + "l.nome AS LettoreNome, l.cognome AS LettoreCognome, c.id_copia AS CopiaId, c.stato AS CopiaStato, "
-            + "c.isbn, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword, "
+            + "c.isbn, e.titolo AS EdizioneTitolo, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword, "
             + "r.id_restituzione AS IdRestituzione, r.data_restituzione AS DataRestituzione, r.ritardo "
-            + "FROM prestito p INNER JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
-            + "INNER JOIN copia c ON p.id_copia = c.id_copia LEFT JOIN account_operatore ao ON p.id_operatore = ao.id_account "
+            + "FROM prestito p LEFT JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
+            + "INNER JOIN copia c ON p.id_copia = c.id_copia "
+            + "INNER JOIN edizione e ON c.isbn = e.isbn "
+            + "LEFT JOIN account_operatore ao ON p.id_operatore = ao.id_account "
             + "LEFT JOIN account a ON ao.id_account = a.id_account "
             + "LEFT JOIN restituzione r ON r.id_prestito = p.id_prestito ";
 
@@ -93,7 +95,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     public synchronized ArrayList<Prestito> doRetrieveByCodiceFiscale(String codiceFiscale) throws SQLException {
         ArrayList<Prestito> lista = new ArrayList<>();
-        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE l.codice_fiscale = ? ORDER BY p.data_inizio DESC")) {
+        try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.codice_fiscale = ? ORDER BY p.data_inizio DESC")) {
             ps.setString(1, codiceFiscale);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) lista.add(mapResultSetToBean(rs));
@@ -140,6 +142,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         copia.setStato(StatoCopia.valueOf(rs.getString("CopiaStato")));
         Edizione edizione = new Edizione();
         edizione.setIsbn(rs.getString("isbn"));
+        edizione.setTitolo(rs.getString("EdizioneTitolo"));
         copia.setEdizione(edizione);
         prestito.setCopia(copia);
 
