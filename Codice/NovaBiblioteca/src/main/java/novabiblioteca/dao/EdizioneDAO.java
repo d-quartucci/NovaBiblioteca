@@ -42,7 +42,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                 if (esiste) {
                     try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
                         ps.setString(1, bean.getTitolo());
-                        ps.setString(2, bean.getLingua());
+                        ps.setString(2, bean.getLingua().name());
                         if (bean.getDataPubblicazione() == null) ps.setDate(3, null);
                         else ps.setDate(3, new java.sql.Date(bean.getDataPubblicazione().getTime()));
                         ps.setString(4, bean.getEditore());
@@ -54,7 +54,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                         ps.setString(1, bean.getIsbn());
                         ps.setString(2, bean.getTitolo());
                         ps.setString(3, bean.getEditore());
-                        ps.setString(4, bean.getLingua());
+                        ps.setString(4, bean.getLingua().name());
                         if (bean.getDataPubblicazione() == null) ps.setDate(5, null);
                         else ps.setDate(5, new java.sql.Date(bean.getDataPubblicazione().getTime()));
                         ps.executeUpdate();
@@ -86,7 +86,8 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
             for (Object valore : valori) {
                 if (valore == null || valore.toString().isBlank()) continue;
                 ps.setString(1, isbn);
-                ps.setString(2, valore.toString());
+                //Non direttamente toString perché potrebbe essere un Enum
+                ps.setString(2, valore instanceof Enum<?> en ? en.name() : valore.toString());
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -159,7 +160,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
         aggiungiFiltro(query, parametri, "e.editore", editore);
         
         if (lingua != null) {
-            query.append(" AND EXISTS (SELECT 1 FROM lingua_edizione ec WHERE ec.isbn = e.isbn AND ec.lingua = ?)");
+            query.append(" AND e.lingua = ?");
             parametri.add(lingua.name());
         }
 
@@ -242,7 +243,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
         Edizione edizione = new Edizione();
         edizione.setIsbn(rs.getString("isbn"));
         edizione.setTitolo(rs.getString("titolo"));
-        edizione.setLingua(rs.getString("lingua"));
+        edizione.setLingua(LinguaEdizione.valueOf(rs.getString("lingua")));
         java.sql.Date data = rs.getDate("data_pubblicazione");
         edizione.setDataPubblicazione(data == null ? null : new java.util.Date(data.getTime()));
         edizione.setEditore(rs.getString("editore"));

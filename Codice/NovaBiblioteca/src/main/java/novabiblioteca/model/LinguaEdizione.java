@@ -1,5 +1,5 @@
 package novabiblioteca.model;
 
 public enum LinguaEdizione {
-	ITALIANO, INGLESE, SPAGNOLO, TEDESCO, FRANCESE, PORTOGHESE, CINESE, GIAPPONESE, COREANO,  RUSSO, ALTRO;
+	Italiano, Inglese, Spagnolo, Tedesco, Francese, Portoghese, Cinese, Giapponese, Coreano,  Russo, Altro;
 }

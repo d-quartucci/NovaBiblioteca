@@ -14,7 +14,7 @@ public class Edizione implements Serializable {
     private String isbn;
     private String titolo;
     private ArrayList<String> autore = new ArrayList<>();
-    private String lingua;
+    private LinguaEdizione lingua;
     private ArrayList<CategoriaEdizione> categoria = new ArrayList<>();
     private Date dataPubblicazione;
     private String editore;
@@ -22,7 +22,7 @@ public class Edizione implements Serializable {
     public Edizione() {
     }
 
-    public Edizione(String isbn, String titolo, List<String> autore, String lingua, List<CategoriaEdizione> categoria, Date dataPubblicazione, String editore) {
+    public Edizione(String isbn, String titolo, List<String> autore, LinguaEdizione lingua, List<CategoriaEdizione> categoria, Date dataPubblicazione, String editore) {
         this.isbn = isbn;
         this.titolo = titolo; 
         setAutore(autore);
@@ -57,11 +57,11 @@ public class Edizione implements Serializable {
     	this.autore = autore == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(autore));
     }
 
-    public String getLingua() {
+    public LinguaEdizione getLingua() {
         return lingua;
     }
 
-    public void setLingua(String lingua) {
+    public void setLingua(LinguaEdizione lingua) {
         this.lingua = lingua;
     }
 

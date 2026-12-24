@@ -7,9 +7,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Set;
 import javax.sql.DataSource;
+
+import novabiblioteca.model.CategoriaEdizione;
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.LinguaEdizione;
 import novabiblioteca.service.GestoreEdizione;
 
 @WebServlet("/catalog")
@@ -33,11 +37,13 @@ public class CatalogServlet extends HttpServlet {
 			String editore = request.getParameter("barraEditore"); 
 			String categoria = request.getParameter("categoria");
 			String lingua = request.getParameter("lingua"); 
-			String soloDisponibili = request.getParameter("disponibile");
+			String soloDisponibili = request.getParameter("soloDisponibili");
 
 			//Applico i filtri
 			listaEdizioni = gestoreEdizione.getEdizioniByFilters(titolo, ISBN, editore, autore, categoria, lingua, soloDisponibili);
 			request.setAttribute("listaEdizioni", listaEdizioni);
+			request.setAttribute("listaCategorie", CategoriaEdizione.values());
+			request.setAttribute("listaLingue", LinguaEdizione.values());
 			
 			request.getRequestDispatcher("/common/catalog.jsp").forward(request, response);
 		} catch(SQLException ex) {

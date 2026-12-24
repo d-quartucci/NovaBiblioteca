@@ -57,10 +57,10 @@ public class GestoreEdizione {
     	CategoriaEdizione categoriaEnum = null;
     	LinguaEdizione linguaEnum = null;
     	try {
-    		if(categoria != null && !categoria.isBlank()) {
+    		if(categoria != null && !categoria.isBlank() && !categoria.equals("Tutte")) {
     			categoriaEnum = CategoriaEdizione.valueOf(categoria);
     		}
-    		if(lingua != null && !lingua.isBlank()) {
+    		if(lingua != null && !lingua.isBlank() && !lingua.equals("Tutte")) {
     			linguaEnum = LinguaEdizione.valueOf(lingua);
     		}
     	} catch(IllegalArgumentException e) {
