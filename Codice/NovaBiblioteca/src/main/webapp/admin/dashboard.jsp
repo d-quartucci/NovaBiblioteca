@@ -15,8 +15,8 @@
 	<!-- MENU -->
 	<nav class="MenuGestione">
 		<ul>
-			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestoreAccount">Gestione Lettori</a></li>
-			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestoreCatalogo">Gestione Catalogo</a></li>
+			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneAccount">Gestione Lettori</a></li>
+			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneCatalogo">Gestione Catalogo</a></li>
 	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestionePrenotazione">Gestione Prenotazioni</a></li>
 	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestionePrestiti">Gestione Prestiti</a></li>
 	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneRestituzioni">Gestione Restituzioni</a></li>

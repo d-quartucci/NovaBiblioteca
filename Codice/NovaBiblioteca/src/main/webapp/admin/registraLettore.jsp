@@ -1,22 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-
-<head>
-	<meta charset="UTF-8">
-	<title>Effettua la registrazione</title>
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css" type="text/css">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-
-<body>
-<jsp:include page="/fragments/header.jsp"/>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+	
 <section id="sezioneRegister">
 	<h1 class="presentazione">Registra un lettore</h1>
 	<section class="contenitore" id="sezioneRegister">
-
-		<form id="registerForm" name="registerForm" method="POST" action="${pageContext.request.contextPath}/DoRegisterServlet" onsubmit="return validateRegister()">
+		<form id="registerForm" name="registerForm" method="POST" action="${pageContext.request.contextPath}/DoRegisterServlet">
 			<fieldset>
 			<div>
 				<label for="codiceFiscale">Codice Fiscale:</label>
@@ -53,7 +42,3 @@
 		</form>
 	</section>
 </section>
-
-<jsp:include page="/fragments/footer.jsp"/>
-</body>
-</html>
