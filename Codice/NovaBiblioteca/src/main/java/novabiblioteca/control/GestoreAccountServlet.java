@@ -5,14 +5,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import novabiblioteca.model.Account;
-import novabiblioteca.service.GestoreAccount;
-
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.ArrayList;
 
-import javax.sql.DataSource;
  
 @WebServlet("/admin/GestoreAccount")
 public class GestoreAccountServlet extends HttpServlet {

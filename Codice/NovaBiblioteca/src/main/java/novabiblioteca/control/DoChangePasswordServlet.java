@@ -13,8 +13,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
-import javax.sql.DataSource;
-
 @WebServlet("/doChangePassword")
 public class DoChangePasswordServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
@@ -28,7 +26,6 @@ public class DoChangePasswordServlet extends HttpServlet {
 	}
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
 		GestoreAccount gestoreAccount = new GestoreAccount();
 		String nuovaPassword = request.getParameter("password");
 		HttpSession session = request.getSession(false);

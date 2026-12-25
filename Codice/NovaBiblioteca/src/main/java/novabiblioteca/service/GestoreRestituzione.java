@@ -1,12 +1,7 @@
 package novabiblioteca.service;
 
-import novabiblioteca.dao.CopiaDAO;
-import novabiblioteca.dao.PrestitoDAO;
 import novabiblioteca.dao.RestituzioneDAO;
-import novabiblioteca.model.Copia;
-import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
-import novabiblioteca.model.StatoCopia;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -15,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -23,13 +17,13 @@ import javax.sql.DataSource;
 
 public class GestoreRestituzione {
 
-	private DataSource ds;
+	private RestituzioneDAO restituzioneDAO;
 	
     public GestoreRestituzione() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
             DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
-            this.ds = ds;
+            this.restituzioneDAO = new RestituzioneDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
         }
@@ -48,6 +42,7 @@ public class GestoreRestituzione {
             nuovaRestituzione.setDataRestituzione(dataRestituzione);
         }
         nuovaRestituzione.setGiorniRitardoRestituzione(calcolaRitardo(nuovaRestituzione.getPrestito().getDataScadenza(), dataRestituzione));
+        restituzioneDAO.doSaveOrUpdate(nuovaRestituzione);
     }
 
     public int calcolaRitardo(Date dataScadenza, Date dataCorrente) throws IllegalArgumentException {
@@ -61,7 +56,6 @@ public class GestoreRestituzione {
     }
 
     public Set<Restituzione> ricercaRestituzione(String codiceFiscale) throws SQLException {
-    	RestituzioneDAO restituzioneDAO = new RestituzioneDAO(ds);
         ArrayList<Restituzione> lista = restituzioneDAO.doRetrieveByCodiceFiscale(codiceFiscale);
         return new LinkedHashSet<>(lista);
     }

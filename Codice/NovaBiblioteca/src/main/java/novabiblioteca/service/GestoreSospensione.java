@@ -1,20 +1,15 @@
 package novabiblioteca.service;
 
-import novabiblioteca.dao.CopiaDAO;
-import novabiblioteca.dao.PrenotazioneDAO;
 import novabiblioteca.dao.SospensioneDAO;
-import novabiblioteca.model.Copia;
 import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Sospensione;
-import novabiblioteca.model.StatoCopia;
 import novabiblioteca.model.StatoSospensione;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -22,25 +17,23 @@ import javax.sql.DataSource;
 
 public class GestoreSospensione {
 
-	private DataSource ds;
+	private SospensioneDAO sospensioneDAO;
 
     public GestoreSospensione() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
             DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
-            this.ds = ds;
+            this.sospensioneDAO = new SospensioneDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
         }
     }
 
     public Set<Sospensione> ricercaSospensione(String codiceFiscale) throws SQLException {
-    	SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return new LinkedHashSet<>(sospensioneDAO.doRetrieveByCodiceFiscale(codiceFiscale));
     }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {
-    	SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale);
     }
 
@@ -60,14 +53,12 @@ public class GestoreSospensione {
         }
 
         nuovaSospensione.setStatoSospensione(StatoSospensione.ATTIVA);
-        String codiceFiscale = nuovaSospensione.getLettore().getCodiceFiscale();
         if(nuovaSospensione.getLettore() instanceof LettoreRegistrato) {
         	GestorePrenotazione gestorePrenotazione = new GestorePrenotazione();
             for (Prenotazione prenotazione : gestorePrenotazione.ricercaPrenotazioni((LettoreRegistrato) nuovaSospensione.getLettore())) {
                 	gestorePrenotazione.rimuoviPrenotazione(prenotazione);
                 }
             }
-        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         sospensioneDAO.doSaveOrUpdate(nuovaSospensione);
     }
     
@@ -77,8 +68,6 @@ public class GestoreSospensione {
         if (lettore == null || lettore.getCodiceFiscale() == null) {
             throw new IllegalArgumentException("Lettore obbligatorio.");
         }
-        
-        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
 
         ArrayList<Sospensione> sospensioniAttive = sospensioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
 
@@ -114,7 +103,6 @@ public class GestoreSospensione {
 //    }
     
     public int terminaSospensioniScadute() throws SQLException {
-        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return sospensioneDAO.doTerminaScadute();
     }
     

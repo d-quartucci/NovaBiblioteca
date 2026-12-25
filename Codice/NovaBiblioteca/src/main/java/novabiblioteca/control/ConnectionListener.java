@@ -46,8 +46,6 @@ public class ConnectionListener implements ServletContextListener {
 
             context.log("ConnectionListener: DataSource inizializzato.");
 
-            int giorniValiditaPrenotazione =
-                    leggiInteroPositivo(context, "giorniValiditaPrenotazione");
             int intervalloControlloPrenotazioniOre =
                     leggiInteroPositivo(context, "intervalloControlloPrenotazioniOre");
             int intervalloControlloSospensioniMinuti =

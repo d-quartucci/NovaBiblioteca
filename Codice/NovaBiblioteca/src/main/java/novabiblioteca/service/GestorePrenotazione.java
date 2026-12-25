@@ -11,7 +11,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -19,7 +18,6 @@ import javax.sql.DataSource;
 
 public class GestorePrenotazione {
 
-	private DataSource ds;
 	private int giorniValidita;
 	private int prenotazioniMassime;
 	private PrenotazioneDAO prenotazioneDAO;
@@ -34,7 +32,6 @@ public class GestorePrenotazione {
             if (giorni <= 0) {
                 throw new IllegalStateException("La durata della prenotazione deve essere positiva.");
             }
-            this.ds = ds;
             this.giorniValidita = giorni;
             this.prenotazioniMassime = prenotazioni;
             this.prenotazioneDAO = new PrenotazioneDAO(ds);
@@ -55,7 +52,6 @@ public class GestorePrenotazione {
             throw new IllegalStateException("Un lettore sospeso non può effettuare prenotazioni.");
         }
         //Verifico se il lettore ha un numero di prenotazioni valido
-        PrenotazioneDAO prenotazioneDAO = new PrenotazioneDAO(ds);
         ArrayList<Prenotazione> prenotazioni = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
         if (prenotazioni.size() >= prenotazioniMassime) {
             throw new IllegalStateException("Il lettore ha già raggiunto il limite di 3 prenotazioni attive.");
@@ -76,6 +72,7 @@ public class GestorePrenotazione {
         calendario.add(Calendar.DAY_OF_MONTH, giorniValidita);
         Date dataFine = calendario.getTime();
         Prenotazione prenotazione = new Prenotazione(dataInizio, dataFine, lettore, copiaDaRiservare);
+        prenotazioneDAO.doSaveOrUpdate(prenotazione); 
     }
 
     public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {
@@ -89,15 +86,15 @@ public class GestorePrenotazione {
     }
 
     public void rimuoviPrenotazione(Prenotazione prenotazione) throws SQLException, IllegalArgumentException, IllegalStateException {
-    	GestoreCopia gestoreCopia = new GestoreCopia();
-        if (prenotazione == null || prenotazione.getCopiaPrenotata() == null) {
+    	if (prenotazione == null || prenotazione.getCopiaPrenotata() == null) {
             throw new IllegalArgumentException("Prenotazione e copia associata sono obbligatorie.");
         }
         Prenotazione corrente = prenotazioneDAO.doRetrieveAttivaByCopia(prenotazione.getCopiaPrenotata().getIdCopia());
         if (corrente == null || corrente.getIdPrenotazione() != prenotazione.getIdPrenotazione()) {
             throw new IllegalStateException("La prenotazione non risulta attiva.");
         }
-        gestoreCopia.rilasciaCopia(prenotazione.getCopiaPrenotata()); 
+        new GestoreCopia().rilasciaCopia(prenotazione.getCopiaPrenotata());
+        prenotazioneDAO.doDeleteByKey(prenotazione.getIdPrenotazione());
     }
     
     //per l'autodelete delle prenotazioni scadute
@@ -110,8 +107,7 @@ public class GestorePrenotazione {
         	gestoreCopia.rilasciaCopia(prenotazione.getCopiaPrenotata());
 
             // Elimina la prenotazione scaduta.
-            if (prenotazioneDAO.doDeleteByKey(
-                    prenotazione.getIdPrenotazione())) {
+            if (prenotazioneDAO.doDeleteByKey(prenotazione.getIdPrenotazione())) {
                 eliminate++;
             }
         }

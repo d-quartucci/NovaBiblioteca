@@ -11,7 +11,6 @@ import novabiblioteca.service.GestoreEdizione;
 import java.io.IOException;
 import java.sql.SQLException;
 
-import javax.sql.DataSource;
 
 @WebServlet("/edizione")
 public class PaginaEdizioneServlet extends HttpServlet {
@@ -27,7 +26,6 @@ public class PaginaEdizioneServlet extends HttpServlet {
 			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: ISBN non valido.");
             response.sendRedirect(request.getContextPath() + "/common/error.jsp");
 		}
-		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
 		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try {
 			Edizione edizione = gestoreEdizione.getEdizioneById(isbn);

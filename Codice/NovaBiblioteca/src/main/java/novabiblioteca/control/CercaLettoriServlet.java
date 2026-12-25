@@ -12,18 +12,15 @@ import novabiblioteca.service.GestorePrenotazione;
 import novabiblioteca.service.GestorePrestito;
 import novabiblioteca.service.GestoreRestituzione;
 import novabiblioteca.service.GestoreSospensione;
-
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Set;
 
-import javax.sql.DataSource;
+
 
 @WebServlet("/admin/CercaLettori")
 public class CercaLettoriServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-	private static final int GIORNI_VALIDITA_PRENOTAZIONE = 3;
 	
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 

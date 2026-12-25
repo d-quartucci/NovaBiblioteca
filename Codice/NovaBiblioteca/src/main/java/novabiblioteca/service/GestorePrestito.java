@@ -1,21 +1,17 @@
 package novabiblioteca.service;
 
-import novabiblioteca.dao.CopiaDAO;
-import novabiblioteca.dao.PrenotazioneDAO;
+
 import novabiblioteca.dao.PrestitoDAO;
-import novabiblioteca.dao.RestituzioneDAO;
-import novabiblioteca.dao.SospensioneDAO;
 import novabiblioteca.model.Copia;
+import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Prestito;
-import novabiblioteca.model.Restituzione;
 import novabiblioteca.model.StatoCopia;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -23,24 +19,26 @@ import javax.sql.DataSource;
 
 public class GestorePrestito {
 
-	private DataSource ds;
+	private PrestitoDAO prestitoDAO;
     public GestorePrestito() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
             DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
-            this.ds = ds;
+            this.prestitoDAO = new PrestitoDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
         }
     }
 
     public void aggiungiPrestito(Prestito nuovoPrestito) throws SQLException, IllegalArgumentException, IllegalStateException {
-        if (nuovoPrestito == null || nuovoPrestito.getLettore() == null || nuovoPrestito.getCopia() == null) {
+    	if (nuovoPrestito == null || nuovoPrestito.getLettore() == null || nuovoPrestito.getCopia() == null) {
             throw new IllegalArgumentException("Prestito, lettore e copia sono obbligatori.");
         }
-        
+
         GestoreSospensione gestoreSospensione = new GestoreSospensione();
-        gestoreSospensione.verificaSospensione(nuovoPrestito.getLettore().getCodiceFiscale());
+        if (gestoreSospensione.verificaSospensione(nuovoPrestito.getLettore().getCodiceFiscale())) {
+            throw new IllegalStateException("Un lettore sospeso non può ricevere prestiti.");
+        }
 
         Date oggi = new Date();
         if (nuovoPrestito.getDataInizio() == null) nuovoPrestito.setDataInizio(oggi);
@@ -49,17 +47,32 @@ public class GestorePrestito {
             throw new IllegalArgumentException("La data di scadenza deve essere successiva alla data di inizio.");
         }
 
-        //prestaCopia verifica anche se la copia è disponibile o riservata
-        GestoreCopia gestoreCopia = new GestoreCopia();
-        gestoreCopia.prestaCopia(nuovoPrestito.getCopia(), nuovoPrestito.getLettore());
+        Copia copia = nuovoPrestito.getCopia();
+        if (copia.getStato() == StatoCopia.RISERVATA) {
+            if (!(nuovoPrestito.getLettore() instanceof LettoreRegistrato lettore)) {
+                throw new IllegalStateException("La copia è riservata.");
+            }
+            GestorePrenotazione gestorePrenotazione = new GestorePrenotazione();
+            Prenotazione propria = null;
+            for (Prenotazione p : gestorePrenotazione.ricercaPrenotazioni(lettore)) {
+                if (p.getCopiaPrenotata().getIdCopia() == copia.getIdCopia()) {
+                    propria = p;
+                    break;
+                }
+            }
+            if (propria == null) {
+                throw new IllegalStateException("La copia è riservata a un altro lettore.");
+            }
+            gestorePrenotazione.rimuoviPrenotazione(propria);
+        }
+
+        new GestoreCopia().prestaCopia(copia);
 
         nuovoPrestito.setIsAttiva(true);
-        PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
         prestitoDAO.doSaveOrUpdate(nuovoPrestito);
     }
 
     public void chiudiPrestito(Prestito prestito) throws SQLException, IllegalArgumentException, IllegalStateException {
-    	PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
         if (prestito == null) throw new IllegalArgumentException("Il prestito non è valido.");
         Prestito corrente = prestitoDAO.doRetrieveByKey(prestito.getIdPrestito());
         if (corrente == null) throw new IllegalArgumentException("Prestito non trovato.");
@@ -71,7 +84,6 @@ public class GestorePrestito {
     }
 
     public Set<Prestito> ricercaPrestiti(String codiceFiscale) throws SQLException {
-    	PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
         ArrayList<Prestito> lista = prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
         return new LinkedHashSet<>(lista);
     }

@@ -17,20 +17,19 @@ import javax.sql.DataSource;
 
 public class GestoreEdizione {
 
-	private DataSource ds;
+	private EdizioneDAO edizioneDAO;
 
     public GestoreEdizione() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
             DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
-            this.ds = ds;
+            this.edizioneDAO = new EdizioneDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
         }
     }
 
     public void aggiungiEdizione(Edizione nuovaEdizione) throws SQLException, IllegalArgumentException, IllegalStateException {
-    	EdizioneDAO edizioneDAO = new EdizioneDAO(ds);
         if (nuovaEdizione == null) throw new IllegalArgumentException("Edizione obbligatoria.");
         if (nuovaEdizione.getIsbn() == null || nuovaEdizione.getIsbn().isBlank()) {
             throw new IllegalArgumentException("L'ISBN è obbligatorio.");
@@ -43,7 +42,6 @@ public class GestoreEdizione {
 
 
     public Edizione modificaEdizione(Edizione edizioneModificata) throws SQLException, IllegalArgumentException {
-    	EdizioneDAO edizioneDAO = new EdizioneDAO(ds);
         if (edizioneModificata == null) throw new IllegalArgumentException("Edizione obbligatoria.");
         Edizione esistente = edizioneDAO.doRetrieveByISBN(edizioneModificata.getIsbn());
         if (esistente == null) throw new IllegalArgumentException("Edizione non trovata.");
@@ -54,13 +52,11 @@ public class GestoreEdizione {
 
     /** Nell'ODD il parametro ISBN è di tipo String: la ricerca usa quindi l'ISBN. */
     public Edizione getEdizioneById(String ISBN) throws SQLException {
-    	EdizioneDAO edizioneDAO = new EdizioneDAO(ds);
         return edizioneDAO.doRetrieveByISBN(ISBN);
     }
 
     public Set<Edizione> getEdizioniByFilters(String titolo, String ISBN, String editore, String autore, String categoria, String lingua, String soloDisponibili) 
     		throws SQLException {
-    	EdizioneDAO edizioneDAO = new EdizioneDAO(ds);
     	CategoriaEdizione categoriaEnum = null;
     	LinguaEdizione linguaEnum = null;
     	try {

@@ -7,10 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Set;
-import javax.sql.DataSource;
-
 import novabiblioteca.model.CategoriaEdizione;
 import novabiblioteca.model.Edizione;
 import novabiblioteca.model.LinguaEdizione;
@@ -25,7 +22,6 @@ public class CatalogServlet extends HttpServlet {
     }
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
 		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try{
 			Set<Edizione> listaEdizioni = null;
