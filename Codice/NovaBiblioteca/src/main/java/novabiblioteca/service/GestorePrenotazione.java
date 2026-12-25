@@ -25,7 +25,7 @@ public class GestorePrenotazione {
     public GestorePrenotazione() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
-            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            DataSource ds = (DataSource) env.lookup("jdbc/NovaBibliotecaDB");
             int giorni = (Integer) env.lookup("giorniValiditaPrenotazione");
             int prenotazioni = (Integer) env.lookup("numeroPrenotazioniMassime");
 

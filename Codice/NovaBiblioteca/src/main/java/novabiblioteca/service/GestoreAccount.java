@@ -24,7 +24,7 @@ public class GestoreAccount {
     public GestoreAccount() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
-            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            DataSource ds = (DataSource) env.lookup("jdbc/NovaBibliotecaDB");
             this.accountDAO = new AccountDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);

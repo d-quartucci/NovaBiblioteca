@@ -22,7 +22,7 @@ public class GestoreEdizione {
     public GestoreEdizione() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
-            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            DataSource ds = (DataSource) env.lookup("jdbc/NovaBibliotecaDB");
             this.edizioneDAO = new EdizioneDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
