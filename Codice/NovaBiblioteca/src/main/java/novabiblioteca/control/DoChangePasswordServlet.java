@@ -31,7 +31,7 @@ public class DoChangePasswordServlet extends HttpServlet {
 		HttpSession session = request.getSession(false);
 		AccountLettore accountLettore = (AccountLettore) session.getAttribute("utente");
 		try{
-			gestoreAccount.impostaPassword(accountLettore, toHash(nuovaPassword));
+			gestoreAccount.impostaPassword(accountLettore, nuovaPassword);
 		} catch(SQLException ex) {
 			ex.printStackTrace();
 			request.getSession().setAttribute("errorMessage", "Errore durante il cambiamento della password: " + ex.getMessage());
@@ -40,21 +40,6 @@ public class DoChangePasswordServlet extends HttpServlet {
 		session.invalidate();
 		request.getSession().setAttribute("errorLogin", "Effettua l'accesso con la nuova password.");
 		response.sendRedirect(request.getContextPath() + "/login");
-	}
-	
-	private String toHash(String password) {
-		String hashString = null;
-		try {
-			java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-512");
-			byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-			hashString = "";
-			for (int i = 0; i < hash.length; i++) {
-				hashString += Integer.toHexString((hash[i] & 0xFF) | 0x100).substring(1, 3);
-			}
-		} catch (java.security.NoSuchAlgorithmException ex) {
-			ex.printStackTrace();
-		}
-		return hashString;
 	}
 
 }

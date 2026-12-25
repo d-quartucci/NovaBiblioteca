@@ -80,7 +80,7 @@ public class GestorePrestito {
         corrente.setIsAttiva(false);
         prestitoDAO.doSaveOrUpdate(corrente);
         GestoreCopia gestoreCopia = new GestoreCopia();
-        gestoreCopia.rilasciaCopia(prestito.getCopia());
+        gestoreCopia.rilasciaCopia(corrente.getCopia());
     }
 
     public Set<Prestito> ricercaPrestiti(String codiceFiscale) throws SQLException {

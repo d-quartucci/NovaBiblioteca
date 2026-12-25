@@ -104,7 +104,7 @@ public class GestoreAccount {
         AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
         if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
         String passwordTemporanea = generaPasswordTemporanea();
-        account.setPassword(passwordTemporanea);
+        account.setPassword(toHash(passwordTemporanea));
         account.setIsPasswordTemp(Boolean.TRUE);
         accountDAO.doSaveOrUpdate(account);
         lettore.setPassword(passwordTemporanea);

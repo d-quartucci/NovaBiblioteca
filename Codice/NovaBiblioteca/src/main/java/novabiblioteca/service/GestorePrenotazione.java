@@ -29,9 +29,14 @@ public class GestorePrenotazione {
             int giorni = (Integer) env.lookup("giorniValiditaPrenotazione");
             int prenotazioni = (Integer) env.lookup("numeroPrenotazioniMassime");
 
-            if (giorni <= 0) {
+            if	(giorni <= 0) {
                 throw new IllegalStateException("La durata della prenotazione deve essere positiva.");
             }
+            
+            if	(prenotazioni < 0) {
+            	throw new IllegalStateException("Il numero di prenotazioni possibili non può essere negativo.");
+            }
+            
             this.giorniValidita = giorni;
             this.prenotazioniMassime = prenotazioni;
             this.prenotazioneDAO = new PrenotazioneDAO(ds);
