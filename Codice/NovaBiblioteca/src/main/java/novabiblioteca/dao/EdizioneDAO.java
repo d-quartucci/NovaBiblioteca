@@ -9,7 +9,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import javax.sql.DataSource;
 import novabiblioteca.model.CategoriaEdizione;
 
@@ -165,8 +164,8 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
         }
 
         if (autore != null && !autore.isBlank()) {
-            query.append(" AND EXISTS (SELECT 1 FROM autore_edizione ea WHERE ea.isbn = e.isbn AND ea.autore = ?)");
-            parametri.add(autore);
+            query.append(" AND EXISTS (SELECT 1 FROM autore_edizione ea WHERE ea.isbn = e.isbn AND ea.autore LIKE ?)");
+            parametri.add("%" + autore + "%");
         }
 
         if (categoria != null) {
@@ -203,8 +202,8 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
 
     private void aggiungiFiltro(StringBuilder query, ArrayList<Object> parametri, String colonna, String valore) {
         if (valore != null && !valore.isEmpty()) {
-            query.append(" AND ").append(colonna).append(" = ?");
-            parametri.add(valore);
+            query.append(" AND ").append(colonna).append(" LIKE ?");
+            parametri.add("%" + valore + "%");
         }
     }
 

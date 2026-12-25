@@ -12,7 +12,7 @@
 		
 	<section id="sezioneFiltriCatalogo" class="contenitore">
 		<h2>Filtra tra i prodotti:</h2>
-		<form name="formFiltri" action="${pageContext.request.contextPath}/catalog" method="POST">
+		<form name="formFiltri" action="${pageContext.request.contextPath}/catalog" method="GET">
 			<label for="barraISBN">ISBN:</label>
 			<input type="text" id="barraISBN" name="barraISBN" placeholder="Ricerca..." value="${param.barraISBN}"><br>
 			
@@ -52,7 +52,7 @@
 		<c:if test="${not empty listaEdizioni}">
 			<c:forEach var="e" items="${listaEdizioni}">
 				<div class="informazioniProdotto contenitore">
-					<h3><a href="${pageContext.request.contextPath}/edizione?isbn=${e.isbn}">${e.titolo}</a></h3>
+					<h3><a href="${pageContext.request.contextPath}/edizione?isbn=${e.isbn}">${e.titolo} (${e.editore}) - <c:forEach var="a" items="${e.autore}" varStatus="stato"><c:out value="${a}"/>${stato.last ? '.' : ', '}</c:forEach></a></h3>
 				</div>
 			</c:forEach>
 		</c:if>
