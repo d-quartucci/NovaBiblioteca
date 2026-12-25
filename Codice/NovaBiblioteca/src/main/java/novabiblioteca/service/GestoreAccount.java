@@ -6,6 +6,10 @@ import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
 import novabiblioteca.model.LettoreRegistrato;
 import java.security.SecureRandom;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 
@@ -17,14 +21,20 @@ public class GestoreAccount {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ALFABETO_PASSWORD = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     private static final int LUNGHEZZA_PASSWORD_TEMP = 14;
-    private AccountDAO accountDAO;
+    private DataSource ds;
 
-    public GestoreAccount(DataSource ds) {
-        this.accountDAO = new AccountDAO(ds);
+    public GestoreAccount() {
+    	try {
+            Context env = (Context) new InitialContext().lookup("java:comp/env");
+            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            this.ds = ds;
+        } catch (NamingException e) {
+            throw new IllegalStateException("Configurazione JNDI mancante.", e);
+        }
     }
 
     public String aggiungiAccount(AccountLettore nuovoAccount) throws SQLException {
-
+    	AccountDAO accountDAO = new AccountDAO(ds);
         if (nuovoAccount == null) {
             throw new IllegalArgumentException("Account obbligatorio.");
         }
@@ -69,7 +79,8 @@ public class GestoreAccount {
         return passwordTemporanea;
     }
 
-    public Account modificaAccount(AccountLettore accountModificato) throws SQLException {
+    public Account modificaAccount(AccountLettore accountModificato) throws SQLException, IllegalArgumentException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         if (accountModificato == null) throw new IllegalArgumentException("Account obbligatorio.");
         if (accountModificato.getEmail() == null || accountModificato.getEmail().isBlank()) {
             throw new IllegalArgumentException("L'e-mail è obbligatoria.");
@@ -89,10 +100,12 @@ public class GestoreAccount {
     }
     
     public LettoreRegistrato ricercaLettore(String codiceFiscale) throws SQLException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         return accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
     }
 
-    public String impostaPasswordTemp(AccountLettore lettore) throws SQLException {
+    public String impostaPasswordTemp(AccountLettore lettore) throws SQLException, IllegalArgumentException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
         AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
         if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
@@ -106,10 +119,12 @@ public class GestoreAccount {
     }
 
     public boolean verificaAccount(String codiceFiscale) throws SQLException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         return accountDAO.doExistAccountLettore(codiceFiscale);
     }
 
-    public void impostaPassword(AccountLettore lettore, String nuovaPassword) throws SQLException {
+    public void impostaPassword(AccountLettore lettore, String nuovaPassword) throws SQLException, IllegalArgumentException, IllegalStateException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
         if (nuovaPassword == null || nuovaPassword.length() <= 7) {
             throw new IllegalArgumentException("La nuova password deve contenere almeno 8 caratteri.");
@@ -128,6 +143,7 @@ public class GestoreAccount {
     }
 
     public Account verificaCredenziali(String email, String password) throws SQLException {
+    	AccountDAO accountDAO = new AccountDAO(ds);
         if (email == null || password == null) return null;
         return accountDAO.doRetrieveByLogin(email, password);
     }

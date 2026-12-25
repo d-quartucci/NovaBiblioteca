@@ -5,6 +5,7 @@ import novabiblioteca.dao.PrenotazioneDAO;
 import novabiblioteca.dao.SospensioneDAO;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Lettore;
+import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Sospensione;
 import novabiblioteca.model.StatoCopia;
@@ -13,33 +14,41 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 public class GestoreSospensione {
 
-    private SospensioneDAO sospensioneDAO;
-    private PrenotazioneDAO prenotazioneDAO;
-    private CopiaDAO copiaDAO;
+	private DataSource ds;
 
-    public GestoreSospensione(DataSource ds) {
-        this.sospensioneDAO = new SospensioneDAO(ds);
-        this.prenotazioneDAO = new PrenotazioneDAO(ds);
-        this.copiaDAO = new CopiaDAO(ds);
+    public GestoreSospensione() {
+    	try {
+            Context env = (Context) new InitialContext().lookup("java:comp/env");
+            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            this.ds = ds;
+        } catch (NamingException e) {
+            throw new IllegalStateException("Configurazione JNDI mancante.", e);
+        }
     }
 
     public Set<Sospensione> ricercaSospensione(String codiceFiscale) throws SQLException {
+    	SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return new LinkedHashSet<>(sospensioneDAO.doRetrieveByCodiceFiscale(codiceFiscale));
     }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {
+    	SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale);
     }
 
-    public void aggiungiSospensione(Sospensione nuovaSospensione) throws SQLException {
+    public void aggiungiSospensione(Sospensione nuovaSospensione) throws SQLException, IllegalArgumentException {
         if (nuovaSospensione == null || nuovaSospensione.getLettore() == null) {
             throw new IllegalArgumentException("La sospensione deve essere associata a un lettore.");
         }
-        if (nuovaSospensione.getLettore().getId() == null) {
+        if (nuovaSospensione.getLettore().getCodiceFiscale() == null) {
             throw new IllegalArgumentException("Il lettore della sospensione deve essere già registrato.");
         }
         if (nuovaSospensione.getMotivazione() == null || nuovaSospensione.getMotivazione().isBlank()) {
@@ -52,28 +61,26 @@ public class GestoreSospensione {
 
         nuovaSospensione.setStatoSospensione(StatoSospensione.ATTIVA);
         String codiceFiscale = nuovaSospensione.getLettore().getCodiceFiscale();
-        ArrayList<Prenotazione> prenotazioni = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(codiceFiscale);
-        for (Prenotazione prenotazione : prenotazioni) {
-            Copia copia = copiaDAO.doRetrieveByKey(prenotazione.getCopiaPrenotata().getIdCopia());
-            if (copia != null && copia.getStato() == StatoCopia.RISERVATA) {
-                copia.setStato(StatoCopia.DISPONIBILE);
-                copiaDAO.doSaveOrUpdate(copia);
+        if(nuovaSospensione.getLettore() instanceof LettoreRegistrato) {
+        	GestorePrenotazione gestorePrenotazione = new GestorePrenotazione();
+            for (Prenotazione prenotazione : gestorePrenotazione.ricercaPrenotazioni((LettoreRegistrato) nuovaSospensione.getLettore())) {
+                	gestorePrenotazione.rimuoviPrenotazione(prenotazione);
+                }
             }
-            prenotazioneDAO.doDeleteByKey(prenotazione.getIdPrenotazione());
-        }
+        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         sospensioneDAO.doSaveOrUpdate(nuovaSospensione);
     }
     
     
-    public void revocaSospensione(Lettore lettore) throws SQLException {
+    public void revocaSospensione(Lettore lettore) throws SQLException, IllegalArgumentException, IllegalStateException {
     	
         if (lettore == null || lettore.getCodiceFiscale() == null) {
             throw new IllegalArgumentException("Lettore obbligatorio.");
         }
+        
+        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
 
-        ArrayList<Sospensione> sospensioniAttive =
-                sospensioneDAO.doRetrieveAttiveByCodiceFiscale(
-                        lettore.getCodiceFiscale());
+        ArrayList<Sospensione> sospensioniAttive = sospensioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
 
         if (sospensioniAttive.isEmpty()) {
             throw new IllegalStateException(
@@ -107,6 +114,7 @@ public class GestoreSospensione {
 //    }
     
     public int terminaSospensioniScadute() throws SQLException {
+        SospensioneDAO sospensioneDAO = new SospensioneDAO(ds);
         return sospensioneDAO.doTerminaScadute();
     }
     

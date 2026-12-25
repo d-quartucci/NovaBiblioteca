@@ -15,53 +15,42 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 public class GestoreRestituzione {
 
-    private RestituzioneDAO restituzioneDAO;
-    private PrestitoDAO prestitoDAO;
-    private CopiaDAO copiaDAO;
-
-    public GestoreRestituzione(DataSource ds) {
-        this.restituzioneDAO = new RestituzioneDAO(ds);
-        this.prestitoDAO = new PrestitoDAO(ds);
-        this.copiaDAO = new CopiaDAO(ds);
+	private DataSource ds;
+	
+    public GestoreRestituzione() {
+    	try {
+            Context env = (Context) new InitialContext().lookup("java:comp/env");
+            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            this.ds = ds;
+        } catch (NamingException e) {
+            throw new IllegalStateException("Configurazione JNDI mancante.", e);
+        }
     }
 
-    public void aggiungiRestituzione(Restituzione nuovaRestituzione) throws SQLException {
+    public void aggiungiRestituzione(Restituzione nuovaRestituzione) throws SQLException, IllegalArgumentException, IllegalStateException {
         if (nuovaRestituzione == null || nuovaRestituzione.getPrestito() == null) {
             throw new IllegalArgumentException("La restituzione deve essere associata a un prestito.");
         }
-        Prestito prestito = prestitoDAO.doRetrieveByKey(nuovaRestituzione.getPrestito().getIdPrestito());
-        if (prestito == null) throw new IllegalArgumentException("Prestito non trovato.");
-        if (!prestito.isAttiva()) throw new IllegalStateException("Il prestito è già chiuso.");
-        if (restituzioneDAO.doRetrieveByPrestitoId(prestito.getIdPrestito()) != null) {
-            throw new IllegalStateException("Il prestito ha già una restituzione registrata.");
-        }
-        if (prestito.getDataScadenza() == null) throw new IllegalStateException("Data di scadenza del prestito mancante.");
+        GestorePrestito gestorePrestito = new GestorePrestito();
+        gestorePrestito.chiudiPrestito(nuovaRestituzione.getPrestito());
 
         Date dataRestituzione = nuovaRestituzione.getDataRestituzione();
         if (dataRestituzione == null) {
             dataRestituzione = new Date();
             nuovaRestituzione.setDataRestituzione(dataRestituzione);
         }
-        nuovaRestituzione.setGiorniRitardoRestituzione(calcolaRitardo(prestito.getDataScadenza(), dataRestituzione));
-        nuovaRestituzione.setPrestito(prestito);
-
-        // La restituzione chiude il prestito e libera la copia, come indicato nell'ODD.
-        prestito.setIsAttiva(false);
-        nuovaRestituzione.setPrestito(prestito);
-        restituzioneDAO.doSaveOrUpdate(nuovaRestituzione);
-        prestitoDAO.doSaveOrUpdate(prestito);
-        Copia copia = copiaDAO.doRetrieveByKey(prestito.getCopia().getIdCopia());
-        if (copia != null) {
-            copia.setStato(StatoCopia.DISPONIBILE);
-            copiaDAO.doSaveOrUpdate(copia);
-        }
+        nuovaRestituzione.setGiorniRitardoRestituzione(calcolaRitardo(nuovaRestituzione.getPrestito().getDataScadenza(), dataRestituzione));
     }
 
-    public int calcolaRitardo(Date dataScadenza, Date dataCorrente) {
+    public int calcolaRitardo(Date dataScadenza, Date dataCorrente) throws IllegalArgumentException {
         if (dataScadenza == null || dataCorrente == null) {
             throw new IllegalArgumentException("Le date sono obbligatorie.");
         }
@@ -72,6 +61,7 @@ public class GestoreRestituzione {
     }
 
     public Set<Restituzione> ricercaRestituzione(String codiceFiscale) throws SQLException {
+    	RestituzioneDAO restituzioneDAO = new RestituzioneDAO(ds);
         ArrayList<Restituzione> lista = restituzioneDAO.doRetrieveByCodiceFiscale(codiceFiscale);
         return new LinkedHashSet<>(lista);
     }

@@ -29,7 +29,7 @@ public class DoChangePasswordServlet extends HttpServlet {
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
-		GestoreAccount gestoreAccount = new GestoreAccount(ds);
+		GestoreAccount gestoreAccount = new GestoreAccount();
 		String nuovaPassword = request.getParameter("password");
 		HttpSession session = request.getSession(false);
 		AccountLettore accountLettore = (AccountLettore) session.getAttribute("utente");

@@ -54,9 +54,9 @@ public class ConnectionListener implements ServletContextListener {
                     leggiInteroPositivo(context, "intervalloControlloSospensioniMinuti");
 
             GestorePrenotazione gestorePrenotazione =
-                    new GestorePrenotazione(ds, giorniValiditaPrenotazione);
+                    new GestorePrenotazione();
             GestoreSospensione gestoreSospensione =
-                    new GestoreSospensione(ds);
+                    new GestoreSospensione();
 
             avviaControlliPeriodici(
                     context,

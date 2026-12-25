@@ -29,7 +29,7 @@ public class DoLoginServlet extends HttpServlet {
 		String password = toHash(request.getParameter("password"));
 		
 		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
-		GestoreAccount gestoreAccount = new GestoreAccount(ds);
+		GestoreAccount gestoreAccount = new GestoreAccount();
 		
 		try {
 			Account u = gestoreAccount.verificaCredenziali(email, password);	

@@ -16,7 +16,7 @@
 			<label for="barraISBN">ISBN:</label>
 			<input type="text" id="barraISBN" name="barraISBN" placeholder="Ricerca..." value="${param.barraISBN}"><br>
 			
-			<label for="barraTitolo">Titolo</label>
+			<label for="barraTitolo">Titolo:</label>
 			<input type="text" id="barraTitolo" name="barraTitolo" placeholder="Ricerca..." value="${param.barraTitolo}"><br>
 			
 			<label for="barraAutore">Autore:</label>

@@ -37,12 +37,11 @@ public class CercaLettoriServlet extends HttpServlet {
         }
         codiceFiscale = codiceFiscale.trim();
         
-        DataSource ds = (DataSource) getServletContext().getAttribute("ds");
-        GestoreAccount gestore = new GestoreAccount(ds);
-        GestorePrenotazione prenotazione = new GestorePrenotazione(ds, GIORNI_VALIDITA_PRENOTAZIONE);
-        GestorePrestito prestito = new GestorePrestito(ds);
-        GestoreRestituzione restituzione = new GestoreRestituzione(ds);
-        GestoreSospensione sospensione = new GestoreSospensione(ds);
+        GestoreAccount gestore = new GestoreAccount();
+        GestorePrenotazione prenotazione = new GestorePrenotazione();
+        GestorePrestito prestito = new GestorePrestito();
+        GestoreRestituzione restituzione = new GestoreRestituzione();
+        GestoreSospensione sospensione = new GestoreSospensione();
 
         try {
             boolean registrato = gestore.verificaAccount(codiceFiscale);

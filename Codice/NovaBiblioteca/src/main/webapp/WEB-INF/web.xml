@@ -9,6 +9,10 @@
     <param-value>3</param-value>
 </context-param>
 <context-param>
+    <param-name>numeroPrenotazioniMassime</param-name>
+    <param-value>3</param-value>
+</context-param>
+<context-param>
     <param-name>intervalloControlloPrenotazioniOre</param-name>
     <param-value>6</param-value>
 </context-param>

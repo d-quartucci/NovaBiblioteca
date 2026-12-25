@@ -28,7 +28,7 @@ public class PaginaEdizioneServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/common/error.jsp");
 		}
 		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
-		GestoreEdizione gestoreEdizione = new GestoreEdizione(ds);
+		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try {
 			Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
 			if(edizione == null) {

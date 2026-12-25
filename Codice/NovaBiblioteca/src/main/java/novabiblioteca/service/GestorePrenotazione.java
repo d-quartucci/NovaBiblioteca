@@ -1,81 +1,95 @@
 package novabiblioteca.service;
 
-import novabiblioteca.dao.CopiaDAO;
 import novabiblioteca.dao.PrenotazioneDAO;
-import novabiblioteca.dao.SospensioneDAO;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Edizione;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
-import novabiblioteca.model.StatoCopia;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 public class GestorePrenotazione {
 
-    private static final int MASSIMO_PRENOTAZIONI = 3;
-    private PrenotazioneDAO prenotazioneDAO;
-    private CopiaDAO copiaDAO;
-    private SospensioneDAO sospensioneDAO;
-    private int giorniValiditaPrenotazione;
+	private DataSource ds;
+	private int giorniValidita;
+	private int prenotazioniMassime;
+	private PrenotazioneDAO prenotazioneDAO;
+	
+    public GestorePrenotazione() {
+    	try {
+            Context env = (Context) new InitialContext().lookup("java:comp/env");
+            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            int giorni = (Integer) env.lookup("giorniValiditaPrenotazione");
+            int prenotazioni = (Integer) env.lookup("numeroPrenotazioniMassime");
 
-    /**
-     * La durata non è indicata nell'ODD: viene passata dalla configurazione
-     * dell'applicazione, senza imporre un numero di giorni non documentato.
-     */
-    public GestorePrenotazione(DataSource ds, int giorniValiditaPrenotazione) {
-        if (giorniValiditaPrenotazione <= 0) {
-            throw new IllegalArgumentException("La durata della prenotazione deve essere positiva.");
+            if (giorni <= 0) {
+                throw new IllegalStateException("La durata della prenotazione deve essere positiva.");
+            }
+            this.ds = ds;
+            this.giorniValidita = giorni;
+            this.prenotazioniMassime = prenotazioni;
+            this.prenotazioneDAO = new PrenotazioneDAO(ds);
+        } catch (NamingException e) {
+            throw new IllegalStateException("Configurazione JNDI mancante.", e);
         }
-        this.prenotazioneDAO = new PrenotazioneDAO(ds);
-        this.copiaDAO = new CopiaDAO(ds);
-        this.sospensioneDAO = new SospensioneDAO(ds);
-        this.giorniValiditaPrenotazione = giorniValiditaPrenotazione;
     }
 
-    public void aggiungiPrenotazione(Edizione edizione, LettoreRegistrato lettore) throws SQLException {
+    public void aggiungiPrenotazione(Edizione edizione, LettoreRegistrato lettore) throws SQLException, IllegalArgumentException, IllegalStateException {
         if (edizione == null || lettore == null) throw new IllegalArgumentException("Edizione e lettore sono obbligatori.");
-        if (lettore.getId() == null || lettore.getCodiceFiscale() == null || lettore.getCodiceFiscale().isBlank()) {
+        if (lettore.getCodiceFiscale() == null || lettore.getCodiceFiscale().isBlank()) {
             throw new IllegalArgumentException("Il lettore deve essere registrato.");
         }
-        if (sospensioneDAO.doExistsAttivaByCodiceFiscale(lettore.getCodiceFiscale())) {
+        
+        //Verifico se il lettore è sospeso
+    	GestoreSospensione gestoreSospensione = new GestoreSospensione();
+        if (gestoreSospensione.verificaSospensione(lettore.getCodiceFiscale())) {
             throw new IllegalStateException("Un lettore sospeso non può effettuare prenotazioni.");
         }
+        //Verifico se il lettore ha un numero di prenotazioni valido
+        PrenotazioneDAO prenotazioneDAO = new PrenotazioneDAO(ds);
         ArrayList<Prenotazione> prenotazioni = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
-        if (prenotazioni.size() >= MASSIMO_PRENOTAZIONI) {
+        if (prenotazioni.size() >= prenotazioniMassime) {
             throw new IllegalStateException("Il lettore ha già raggiunto il limite di 3 prenotazioni attive.");
         }
-        Copia copia = copiaDAO.doRetrievePrimaDisponibileByEdizione(edizione.getIsbn());
-        if (copia == null) throw new IllegalStateException("Non esistono copie disponibili per l'edizione richiesta.");
+        
+        //Verifico che vi sia una copia disponibile da riservare
+        GestoreCopia gestoreCopia = new GestoreCopia();
+        Copia copiaDaRiservare = gestoreCopia.ricercaCopiaDisponibile(edizione);
+        if (copiaDaRiservare == null) {
+        	throw new IllegalStateException("Non esistono copie disponibili per l'edizione richiesta.");
+        }
+        gestoreCopia.riservaCopia(copiaDaRiservare, lettore);
+        
 
         Date dataInizio = new Date();
         Calendar calendario = Calendar.getInstance();
         calendario.setTime(dataInizio);
-        calendario.add(Calendar.DAY_OF_MONTH, giorniValiditaPrenotazione);
+        calendario.add(Calendar.DAY_OF_MONTH, giorniValidita);
         Date dataFine = calendario.getTime();
-        Prenotazione prenotazione = new Prenotazione(dataInizio, dataFine, lettore, copia);
-
-        copia.setStato(StatoCopia.RISERVATA);
-        copiaDAO.doSaveOrUpdate(copia);
-        prenotazioneDAO.doSaveOrUpdate(prenotazione);
+        Prenotazione prenotazione = new Prenotazione(dataInizio, dataFine, lettore, copiaDaRiservare);
     }
 
-    public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore) throws SQLException {
+    public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {
         if (lettore == null) throw new IllegalArgumentException("Lettore obbligatorio.");
         return new LinkedHashSet<>(prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale()));
     }
 
-    public boolean verificaNumeroPrenotazioni(LettoreRegistrato lettore) throws SQLException {
+    public boolean verificaNumeroPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {
         if (lettore == null) throw new IllegalArgumentException("Lettore obbligatorio.");
-        return prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale()).size() < MASSIMO_PRENOTAZIONI;
+        return prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale()).size() < prenotazioniMassime;
     }
 
-    public void rimuoviPrenotazione(Prenotazione prenotazione) throws SQLException {
+    public void rimuoviPrenotazione(Prenotazione prenotazione) throws SQLException, IllegalArgumentException, IllegalStateException {
+    	GestoreCopia gestoreCopia = new GestoreCopia();
         if (prenotazione == null || prenotazione.getCopiaPrenotata() == null) {
             throw new IllegalArgumentException("Prenotazione e copia associata sono obbligatorie.");
         }
@@ -83,30 +97,17 @@ public class GestorePrenotazione {
         if (corrente == null || corrente.getIdPrenotazione() != prenotazione.getIdPrenotazione()) {
             throw new IllegalStateException("La prenotazione non risulta attiva.");
         }
-        Copia copia = copiaDAO.doRetrieveByKey(prenotazione.getCopiaPrenotata().getIdCopia());
-        if (copia == null || copia.getStato() != StatoCopia.RISERVATA) {
-            throw new IllegalStateException("La copia non risulta riservata.");
-        }
-        prenotazioneDAO.doDeleteByKey(prenotazione.getIdPrenotazione());
-        copia.setStato(StatoCopia.DISPONIBILE);
-        copiaDAO.doSaveOrUpdate(copia);
+        gestoreCopia.rilasciaCopia(prenotazione.getCopiaPrenotata()); 
     }
     
     //per l'autodelete delle prenotazioni scadute
     public int eliminaPrenotazioniScadute() throws SQLException {
-        ArrayList<Prenotazione> prenotazioniScadute =
-                prenotazioneDAO.doRetrieveScadute();
-
+        ArrayList<Prenotazione> prenotazioniScadute = prenotazioneDAO.doRetrieveScadute();
+        GestoreCopia gestoreCopia = new GestoreCopia();
         int eliminate = 0;
 
         for (Prenotazione prenotazione : prenotazioniScadute) {
-            Copia copia = prenotazione.getCopiaPrenotata();
-            
-            // Libera la copia, se è ancora riservata.
-            if (copia != null && copia.getStato() == StatoCopia.RISERVATA) {
-                copia.setStato(StatoCopia.DISPONIBILE);
-                copiaDAO.doSaveOrUpdate(copia);
-            }
+        	gestoreCopia.rilasciaCopia(prenotazione.getCopiaPrenotata());
 
             // Elimina la prenotazione scaduta.
             if (prenotazioneDAO.doDeleteByKey(

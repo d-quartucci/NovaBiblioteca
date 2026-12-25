@@ -26,7 +26,7 @@ public class CatalogServlet extends HttpServlet {
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		DataSource ds = (DataSource) request.getServletContext().getAttribute("ds");
-		GestoreEdizione gestoreEdizione = new GestoreEdizione(ds);
+		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try{
 			Set<Edizione> listaEdizioni = null;
 			

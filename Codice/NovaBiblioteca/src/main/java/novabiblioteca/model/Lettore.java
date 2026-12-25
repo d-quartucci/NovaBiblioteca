@@ -7,7 +7,6 @@ public class Lettore implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private Long id; //TODO: risolvere conflitto, usiamo gli int per gli id nell'object model ma qui usiamo un long
     private String codiceFiscale;
 
     public Lettore() {
@@ -23,14 +22,6 @@ public class Lettore implements Serializable {
 
     public void setCodiceFiscale(String codiceFiscale) {
         this.codiceFiscale = codiceFiscale;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     @Override

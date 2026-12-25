@@ -15,35 +15,32 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 public class GestorePrestito {
 
-    private PrestitoDAO prestitoDAO;
-    private RestituzioneDAO restituzioneDAO;
-    private PrenotazioneDAO prenotazioneDAO;
-    private CopiaDAO copiaDAO;
-    private SospensioneDAO sospensioneDAO;
-
-    public GestorePrestito(DataSource ds) {
-        this.prestitoDAO = new PrestitoDAO(ds);
-        this.restituzioneDAO = new RestituzioneDAO(ds);
-        this.prenotazioneDAO = new PrenotazioneDAO(ds);
-        this.copiaDAO = new CopiaDAO(ds);
-        this.sospensioneDAO = new SospensioneDAO(ds);
+	private DataSource ds;
+    public GestorePrestito() {
+    	try {
+            Context env = (Context) new InitialContext().lookup("java:comp/env");
+            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            this.ds = ds;
+        } catch (NamingException e) {
+            throw new IllegalStateException("Configurazione JNDI mancante.", e);
+        }
     }
 
-    public void aggiungiPrestito(Prestito nuovoPrestito) throws SQLException {
+    public void aggiungiPrestito(Prestito nuovoPrestito) throws SQLException, IllegalArgumentException, IllegalStateException {
         if (nuovoPrestito == null || nuovoPrestito.getLettore() == null || nuovoPrestito.getCopia() == null) {
             throw new IllegalArgumentException("Prestito, lettore e copia sono obbligatori.");
         }
-        if (nuovoPrestito.getLettore().getId() == null) {
-            throw new IllegalArgumentException("Il lettore deve essere già registrato.");
-        }
-        String codiceFiscale = nuovoPrestito.getLettore().getCodiceFiscale();
-        if (sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale)) {
-            throw new IllegalStateException("Un lettore sospeso non può ricevere prestiti.");
-        }
+        
+        GestoreSospensione gestoreSospensione = new GestoreSospensione();
+        gestoreSospensione.verificaSospensione(nuovoPrestito.getLettore().getCodiceFiscale());
 
         Date oggi = new Date();
         if (nuovoPrestito.getDataInizio() == null) nuovoPrestito.setDataInizio(oggi);
@@ -52,46 +49,29 @@ public class GestorePrestito {
             throw new IllegalArgumentException("La data di scadenza deve essere successiva alla data di inizio.");
         }
 
-        Copia copia = copiaDAO.doRetrieveByKey(nuovoPrestito.getCopia().getIdCopia());
-        if (copia == null) throw new IllegalArgumentException("Copia non trovata.");
-        Prenotazione prenotazione = null;
-        if (copia.getStato() == StatoCopia.RISERVATA) {
-            prenotazione = prenotazioneDAO.doRetrieveAttivaByCopia(copia.getIdCopia());
-            if (prenotazione == null || prenotazione.getPrenotante() == null
-                    || !codiceFiscale.equals(prenotazione.getPrenotante().getCodiceFiscale())) {
-                throw new IllegalStateException("La copia riservata è destinata a un altro lettore.");
-            }
-        } else if (copia.getStato() != StatoCopia.DISPONIBILE) {
-            throw new IllegalStateException("La copia non è disponibile per il prestito.");
-        }
+        //prestaCopia verifica anche se la copia è disponibile o riservata
+        GestoreCopia gestoreCopia = new GestoreCopia();
+        gestoreCopia.prestaCopia(nuovoPrestito.getCopia(), nuovoPrestito.getLettore());
 
-        nuovoPrestito.setCopia(copia);
         nuovoPrestito.setIsAttiva(true);
-        copia.setStato(StatoCopia.PRESTATA);
-        copiaDAO.doSaveOrUpdate(copia);
+        PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
         prestitoDAO.doSaveOrUpdate(nuovoPrestito);
-        if (prenotazione != null) prenotazioneDAO.doDeleteByKey(prenotazione.getIdPrenotazione());
     }
 
-    public void chiudiPrestito(Prestito prestito) throws SQLException {
-        if (prestito == null) throw new IllegalArgumentException("Prestito obbligatorio.");
+    public void chiudiPrestito(Prestito prestito) throws SQLException, IllegalArgumentException, IllegalStateException {
+    	PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
+        if (prestito == null) throw new IllegalArgumentException("Il prestito non è valido.");
         Prestito corrente = prestitoDAO.doRetrieveByKey(prestito.getIdPrestito());
         if (corrente == null) throw new IllegalArgumentException("Prestito non trovato.");
         if (!corrente.isAttiva()) throw new IllegalStateException("Il prestito è già chiuso.");
-        Restituzione restituzione = restituzioneDAO.doRetrieveByPrestitoId(corrente.getIdPrestito());
-        if (restituzione == null) throw new IllegalStateException("Non è stata registrata la restituzione.");
-
-        corrente.setRestituzione(restituzione);
         corrente.setIsAttiva(false);
         prestitoDAO.doSaveOrUpdate(corrente);
-        Copia copia = copiaDAO.doRetrieveByKey(corrente.getCopia().getIdCopia());
-        if (copia != null) {
-            copia.setStato(StatoCopia.DISPONIBILE);
-            copiaDAO.doSaveOrUpdate(copia);
-        }
+        GestoreCopia gestoreCopia = new GestoreCopia();
+        gestoreCopia.rilasciaCopia(prestito.getCopia());
     }
 
     public Set<Prestito> ricercaPrestiti(String codiceFiscale) throws SQLException {
+    	PrestitoDAO prestitoDAO = new PrestitoDAO(ds);
         ArrayList<Prestito> lista = prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
         return new LinkedHashSet<>(lista);
     }
