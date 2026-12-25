@@ -32,7 +32,7 @@
 		</c:if>
 		
 		<c:if test="${not empty sessionScope.utente}">
-			<a href="${pageContext.request.contextPath}/DoLogoutServlet">Logout</a>
+			<a href="${pageContext.request.contextPath}/logout">Logout</a>
 		</c:if>
 	</div>
 </header>
