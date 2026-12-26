@@ -131,7 +131,7 @@ public class GestoreAccount {
         accountDAO.doSaveOrUpdate(account);
         lettore.setPassword(nuovaPassword);
         lettore.setIsPasswordTemp(Boolean.FALSE);
-        //lettore è l'oggetto già presente nella sessione dell'utente? per questo viene modificato anche questo oltre ad account?
+        //lettore e' l'oggetto gia' presente nella sessione dell'utente? per questo viene modificato anche questo oltre ad account?
     }
 
     public Account verificaCredenziali(String email, String password) throws SQLException {
