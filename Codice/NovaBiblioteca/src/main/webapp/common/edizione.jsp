@@ -26,8 +26,9 @@
 	</p>
 </section>
 <section id="prenotazione" class="contenitore">
-	<c:if test="${not empty sessionScope.utente}">	
-		<form action="/prenota?isbn=${edizione.isbn}&lettore=${lettore.codiceFiscale}">
+	<c:if test="${sessionScope.ruolo == 'lettore'}">	
+		<form action="${pageContext.request.contextPath}/user/prenota" method="POST">
+			<input type="hidden" name="isbn" value="${edizione.isbn}">
 			<button type="submit">Prenota una copia!</button>
 		</form>
 	</c:if>

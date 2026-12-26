@@ -24,7 +24,7 @@
 		<!-- Mostro le opzioni sulla base del ruolo di chi ha fatto il login -->
 		<c:if test="${sessionScope.ruolo == 'lettore'}">
 			<a href="${pageContext.request.contextPath}/user/userInfo">Account</a>
-			<a href="${pageContext.request.contextPath}/user/orderList">Le mie prenotazioni</a>
+			<a href="${pageContext.request.contextPath}/user/listaPrenotazioni">Gestisci prenotazioni</a>
 		</c:if>
 		
 		<c:if test="${sessionScope.ruolo == 'operatore'}">
