@@ -9,7 +9,7 @@
 		<!-- Cliccare il logo ti porta alla home -->
         <a class="navbar-brand fw-semibold"
            href="${pageContext.request.contextPath}/home">
-            NovaBiblioteca
+            📚 NovaBiblioteca
         </a>
 
         <button class="navbar-toggler" type="button"
