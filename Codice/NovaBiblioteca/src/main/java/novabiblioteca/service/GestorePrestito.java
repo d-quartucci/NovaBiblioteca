@@ -23,7 +23,7 @@ public class GestorePrestito {
     public GestorePrestito() {
     	try {
             Context env = (Context) new InitialContext().lookup("java:comp/env");
-            DataSource ds = (DataSource) env.lookup("jdbc/novabiblioteca");
+            DataSource ds = (DataSource) env.lookup("jdbc/NovaBibliotecaDB");
             this.prestitoDAO = new PrestitoDAO(ds);
         } catch (NamingException e) {
             throw new IllegalStateException("Configurazione JNDI mancante.", e);
