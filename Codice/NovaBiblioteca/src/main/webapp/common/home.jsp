@@ -3,11 +3,14 @@
 
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
     <meta charset="UTF-8">
-    <title>NovaBiblioteca – Ora anche online!</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css" type="text/css">
+    <title>NovaBiblioteca – Ora anche online!</title>    
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+	<jsp:include page="/fragments/head.jsp"/>
 </head>
 
 <body>

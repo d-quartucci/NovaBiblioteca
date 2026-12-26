@@ -1,37 +1,42 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<html>
-<head>
-	<meta charset="UTF-8">
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/styles/fragments.css" type="text/css">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
-<footer>
-<hr>
-    <div id="footerContainer">
 
-        <div id="footerInfo">
-            <p>
-                <strong>NovaBiblioteca</strong>: i tuoi servizi di biblioteca online.<br>
+<footer class="mt-auto border-top py-4">
+    <div class="container">
+        <div class="row gy-3">
+
+            <div class="col-md-8">
+                <p class="mb-1">
+                    <strong>NovaBiblioteca</strong>:
+                    i tuoi servizi di biblioteca online.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h2 class="h6">Link utili</h2>
+
+                <ul class="list-unstyled mb-0">
+                    <li>
+                        <a href="${pageContext.request.contextPath}/home">
+                            Home
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="${pageContext.request.contextPath}/catalog">
+                            Catalogo
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="border-top mt-3 pt-3">
+            <p class="small text-body-secondary mb-0">
+                © 2026 NovaBiblioteca – Progetto universitario
             </p>
         </div>
-
-        <div id="footerLinkUtili">
-            <h4>Link utili</h4>
-            <ul>
-                <li>
-                    <a href="${pageContext.request.contextPath}/home">Home</a>
-                </li>
-                <li>
-                    <a href="${pageContext.request.contextPath}/catalog">Catalogo</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-
-    <div id="footerCR">
-        <p>© 2026 NovaBiblioteca – Progetto universitario</p>
     </div>
 </footer>
-</body>
-</html>
+
+<jsp:include page="/fragments/scripts.jsp" /> <!-- serve a caricare js prima che il browser termini di leggere il body -->
