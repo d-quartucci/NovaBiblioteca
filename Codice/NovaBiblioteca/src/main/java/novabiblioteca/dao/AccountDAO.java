@@ -1,4 +1,4 @@
-package novabiblioteca.dao;
+ package novabiblioteca.dao;
 
 import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
@@ -25,7 +25,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
     }
 
     @Override
-    public synchronized void doSaveOrUpdate(Account bean) throws SQLException {
+ public synchronized void doSaveOrUpdate(Account bean) throws SQLException {
 
         String queryUpdate =
                 "UPDATE account SET email = ?, password_hash = ?, ruolo = ? "
@@ -35,8 +35,20 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
                 "INSERT INTO account (email, password_hash, ruolo) "
                 + "VALUES (?, ?, ?)";
 
-        String tipo = bean instanceof AccountOperatore
-                ? "OPERATORE" : "LETTORE";
+        String tipo;
+
+        if (bean instanceof AccountOperatore) {
+
+            tipo = "OPERATORE";
+
+        } else if (bean instanceof AccountLettore) {
+
+            tipo = "LETTORE";
+
+        } else {
+
+            throw new SQLException("Tipo di account non valido.");
+        }
 
         Boolean passwordTemp = bean instanceof AccountLettore
                 ? ((AccountLettore) bean).getIsPasswordTemp()
@@ -55,103 +67,109 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         }
 
         try (Connection conn = ds.getConnection()) {
+        	conn.setAutoCommit(false);
+            try {
+            	boolean nuovoAccount = bean.getIdAccount() <= 0;
 
-            boolean nuovoAccount = bean.getIdAccount() <= 0;
+                if (nuovoAccount) {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            querySave,
+                            PreparedStatement.RETURN_GENERATED_KEYS)) {
 
-            if (nuovoAccount) {
-                try (PreparedStatement ps = conn.prepareStatement(
-                        querySave,
-                        PreparedStatement.RETURN_GENERATED_KEYS)) {
+                        ps.setString(1, bean.getEmail());
+                        ps.setString(2, bean.getPassword());
+                        ps.setString(3, tipo);
 
-                    ps.setString(1, bean.getEmail());
-                    ps.setString(2, bean.getPassword());
-                    ps.setString(3, tipo);
+                        ps.executeUpdate();
 
-                    ps.executeUpdate();
+                        try (ResultSet rs = ps.getGeneratedKeys()) {
+                            if (rs.next()) {
+                                bean.setIdAccount(rs.getInt(1));
+                            }
+                        }
+                    }
+                } else {
+                    try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
 
-                    try (ResultSet rs = ps.getGeneratedKeys()) {
-                        if (rs.next()) {
-                            bean.setIdAccount(rs.getInt(1));
+                        ps.setString(1, bean.getEmail());
+                        ps.setString(2, bean.getPassword());
+                        ps.setString(3, tipo);
+                        ps.setInt(4, bean.getIdAccount());
+
+                        if (ps.executeUpdate() == 0) {
+                            throw new SQLException("Account non trovato.");
                         }
                     }
                 }
-            } else {
-                try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
 
-                    ps.setString(1, bean.getEmail());
-                    ps.setString(2, bean.getPassword());
-                    ps.setString(3, tipo);
-                    ps.setInt(4, bean.getIdAccount());
+                // Gestione della tabella account_lettore
+                if (bean instanceof AccountLettore) {
 
-                    if (ps.executeUpdate() == 0) {
-                        throw new SQLException("Account non trovato.");
+                    String queryAccountLettore =
+                            "INSERT INTO account_lettore "
+                            + "(id_account, codice_fiscale, isPasswordTemp) "
+                            + "VALUES (?, ?, ?) "
+                            + "ON DUPLICATE KEY UPDATE "
+                            + "codice_fiscale = VALUES(codice_fiscale), "
+                            + "isPasswordTemp = VALUES(isPasswordTemp)";
+
+                    try (PreparedStatement ps =
+                            conn.prepareStatement(queryAccountLettore)) {
+
+                        ps.setInt(1, bean.getIdAccount());
+                        ps.setString(2, lettore.getCodiceFiscale());
+                        ps.setBoolean(3, Boolean.TRUE.equals(passwordTemp));
+
+                        ps.executeUpdate();
                     }
+
+                    // Rimuove l'eventuale associazione precedente a operatore
+                    String deleteOperatore =
+                            "DELETE FROM account_operatore WHERE id_account = ?";
+
+                    try (PreparedStatement ps =
+                            conn.prepareStatement(deleteOperatore)) {
+
+                        ps.setInt(1, bean.getIdAccount());
+                        ps.executeUpdate();
+                    }
+
+                } else if (bean instanceof AccountOperatore) {
+
+                    String queryAccountOperatore =
+                            "INSERT INTO account_operatore (id_account) "
+                            + "VALUES (?) ON DUPLICATE KEY UPDATE "
+                            + "id_account = VALUES(id_account)";
+
+                    try (PreparedStatement ps =
+                            conn.prepareStatement(queryAccountOperatore)) {
+
+                        ps.setInt(1, bean.getIdAccount());
+                        ps.executeUpdate();
+                    }
+
+                    // Rimuove l'eventuale associazione precedente a lettore
+                    String deleteLettore =
+                            "DELETE FROM account_lettore WHERE id_account = ?";
+
+                    try (PreparedStatement ps =
+                            conn.prepareStatement(deleteLettore)) {
+
+                        ps.setInt(1, bean.getIdAccount());
+                        ps.executeUpdate();
+                    } 
                 }
-            }
-
-            // Gestione della tabella account_lettore
-            if (bean instanceof AccountLettore) {
-
-                String queryAccountLettore =
-                        "INSERT INTO account_lettore "
-                        + "(id_account, codice_fiscale, isPasswordTemp) "
-                        + "VALUES (?, ?, ?) "
-                        + "ON DUPLICATE KEY UPDATE "
-                        + "codice_fiscale = VALUES(codice_fiscale), "
-                        + "isPasswordTemp = VALUES(isPasswordTemp)";
-
-                try (PreparedStatement ps =
-                        conn.prepareStatement(queryAccountLettore)) {
-
-                    ps.setInt(1, bean.getIdAccount());
-                    ps.setString(2, lettore.getCodiceFiscale());
-                    ps.setBoolean(3, Boolean.TRUE.equals(passwordTemp));
-
-                    ps.executeUpdate();
-                }
-
-                // Rimuove l'eventuale associazione precedente a operatore
-                String deleteOperatore =
-                        "DELETE FROM account_operatore WHERE id_account = ?";
-
-                try (PreparedStatement ps =
-                        conn.prepareStatement(deleteOperatore)) {
-
-                    ps.setInt(1, bean.getIdAccount());
-                    ps.executeUpdate();
-                }
-
-            } else if (bean instanceof AccountOperatore) {
-
-                String queryAccountOperatore =
-                        "INSERT INTO account_operatore (id_account) "
-                        + "VALUES (?) ON DUPLICATE KEY UPDATE "
-                        + "id_account = VALUES(id_account)";
-
-                try (PreparedStatement ps =
-                        conn.prepareStatement(queryAccountOperatore)) {
-
-                    ps.setInt(1, bean.getIdAccount());
-                    ps.executeUpdate();
-                }
-
-                // Rimuove l'eventuale associazione precedente a lettore
-                String deleteLettore =
-                        "DELETE FROM account_lettore WHERE id_account = ?";
-
-                try (PreparedStatement ps =
-                        conn.prepareStatement(deleteLettore)) {
-
-                    ps.setInt(1, bean.getIdAccount());
-                    ps.executeUpdate();
-                }
+               conn.commit();
+            }catch(SQLException e) {
+            	conn.rollback();
+            	throw e;
             }
         }
     }
 
+
     @Override
-    public synchronized ArrayList<Account> doRetrieveAll()
-            throws SQLException {
+    public synchronized ArrayList<Account> doRetrieveAll()throws SQLException {
 
         String query =
                 "SELECT a.*, "
@@ -179,8 +197,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
     }
 
     @Override
-    public synchronized Account doRetrieveByKey(Integer key)
-            throws SQLException {
+    public synchronized Account doRetrieveByKey(Integer key)throws SQLException {
 
         String query =
                 "SELECT a.*, "
@@ -208,8 +225,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         return null;
     }
 
-    public synchronized Account doRetrieveByEmail(String email)
-            throws SQLException {
+    public synchronized Account doRetrieveByEmail(String email)throws SQLException {
 
         String query =
                 "SELECT a.*, "
@@ -237,8 +253,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         return null;
     }
 
-    public synchronized Account doRetrieveByLogin(
-            String email, String password) throws SQLException {
+    public synchronized Account doRetrieveByLogin(String email, String password) throws SQLException {
 
         String query =
                 "SELECT a.*, "
@@ -267,8 +282,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         return null;
     }
 
-    public synchronized AccountLettore doRetrieveLettoreAccountByKey(
-            Integer idAccount) throws SQLException {
+    public synchronized AccountLettore doRetrieveLettoreAccountByKey(Integer idAccount) throws SQLException {
 
         Account account = doRetrieveByKey(idAccount);
 
@@ -279,8 +293,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         return null;
     }
 
-    public synchronized LettoreRegistrato doRetrieveLettoreByCodiceFiscale(
-            String codiceFiscale) throws SQLException {
+    public synchronized LettoreRegistrato doRetrieveLettoreByCodiceFiscale(String codiceFiscale) throws SQLException {
 
         String query =
                 "SELECT codice_fiscale, nome, cognome "
@@ -312,8 +325,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         return null;
     }
 
-    public synchronized boolean doExistId(Integer idAccount)
-            throws SQLException {
+    public synchronized boolean doExistId(Integer idAccount) throws SQLException {
 
         String query =
                 "SELECT id_account FROM account WHERE id_account = ?";
@@ -329,8 +341,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         }
     }
 
-    public synchronized boolean doExistEmail(String email)
-            throws SQLException {
+    public synchronized boolean doExistEmail(String email) throws SQLException {
 
         String query =
                 "SELECT id_account FROM account WHERE email = ?";
@@ -346,8 +357,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         }
     }
 
-    public synchronized boolean doExistEmail(
-            String email, Integer idAccount) throws SQLException {
+    public synchronized boolean doExistEmail(String email, Integer idAccount) throws SQLException {
 
         String query =
                 "SELECT id_account FROM account "
@@ -365,8 +375,7 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         }
     }
 
-    public synchronized boolean doExistAccountLettore(
-            String codiceFiscale) throws SQLException {
+    public synchronized boolean doExistAccountLettore(String codiceFiscale) throws SQLException {
 
         String query =
                 "SELECT a.id_account "
@@ -391,21 +400,50 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
     public synchronized boolean doDeleteByKey(Integer key)
             throws SQLException {
 
-        String query =
+        String deleteLettore =
+                "DELETE FROM account_lettore WHERE id_account = ?";
+
+        String deleteOperatore =
+                "DELETE FROM account_operatore WHERE id_account = ?";
+
+        String deleteAccount =
                 "DELETE FROM account WHERE id_account = ?";
 
-        try (Connection conn = ds.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query)) {
+        try (Connection conn = ds.getConnection()) {
 
-            ps.setInt(1, key);
+            conn.setAutoCommit(false);
 
-            return ps.executeUpdate() > 0;
+            try {
+
+                try (PreparedStatement ps =conn.prepareStatement(deleteLettore)) {
+                    ps.setInt(1, key);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps =conn.prepareStatement(deleteOperatore)) {
+                    ps.setInt(1, key);
+                    ps.executeUpdate();
+                }
+
+                int righeEliminate;
+
+                try (PreparedStatement ps =conn.prepareStatement(deleteAccount)) {
+                    ps.setInt(1, key);
+                    righeEliminate = ps.executeUpdate();
+                }
+
+                conn.commit();
+                return righeEliminate > 0;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
         }
     }
 
     @Override
-    public Account mapResultSetToBean(ResultSet rs)
-            throws SQLException {
+    public Account mapResultSetToBean(ResultSet rs)throws SQLException {
 
         int id = rs.getInt("id_account");
         String email = rs.getString("email");
@@ -413,20 +451,18 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
         String ruolo = rs.getString("ruolo");
 
         if ("OPERATORE".equalsIgnoreCase(ruolo)) {
+
             return new AccountOperatore(id, email, password);
-        }
 
-        AccountLettore account = new AccountLettore(
-                id,
-                rs.getBoolean("isPasswordTemp"),
-                email,
-                password
-        );
+        } else if ("LETTORE".equalsIgnoreCase(ruolo)) {
 
-        String codiceFiscale = rs.getString("codice_fiscale");
+            AccountLettore account = new AccountLettore(id,rs.getBoolean("isPasswordTemp"),email,password);
 
-        if (codiceFiscale != null) {
+            String codiceFiscale = rs.getString("codice_fiscale");
 
+            if (codiceFiscale == null) {
+                throw new SQLException("Account lettore senza lettore associato.");
+            }
             LettoreRegistrato lettore = new LettoreRegistrato();
 
             lettore.setCodiceFiscale(codiceFiscale);
@@ -434,8 +470,11 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
             lettore.setCognome(rs.getString("cognome"));
 
             account.setLettoreRegistrato(lettore);
-        }
 
-        return account;
+            return account;
+
+        } else {
+            throw new SQLException("Ruolo account non riconosciuto.");
+        }
     }
 }

@@ -69,17 +69,14 @@ public class GestoreSospensione {
             throw new IllegalArgumentException("Lettore obbligatorio.");
         }
 
-        ArrayList<Sospensione> sospensioniAttive = sospensioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
+        Sospensione sospensioneAttiva = sospensioneDAO.doRetrieveAttivaByCodiceFiscale(lettore.getCodiceFiscale());
 
-        if (sospensioniAttive.isEmpty()) {
-            throw new IllegalStateException(
-                    "Il lettore non ha sospensioni attive da revocare.");
+        if (sospensioneAttiva == null) {
+            throw new IllegalStateException("Il lettore non ha sospensioni attive da revocare.");
         }
 
-        for (Sospensione sospensione : sospensioniAttive) {
-            sospensione.setStatoSospensione(StatoSospensione.REVOCATA);
-            sospensioneDAO.doSaveOrUpdate(sospensione);
-        }
+        sospensioneAttiva.setStatoSospensione(StatoSospensione.REVOCATA);
+        sospensioneDAO.doSaveOrUpdate(sospensioneAttiva);    
     }
     
 

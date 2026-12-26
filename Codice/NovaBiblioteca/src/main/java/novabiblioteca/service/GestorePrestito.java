@@ -3,6 +3,7 @@ package novabiblioteca.service;
 
 import novabiblioteca.dao.PrestitoDAO;
 import novabiblioteca.model.Copia;
+import novabiblioteca.model.Edizione;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Prestito;
@@ -84,7 +85,19 @@ public class GestorePrestito {
     }
 
     public Set<Prestito> ricercaPrestiti(String codiceFiscale) throws SQLException {
-        ArrayList<Prestito> lista = prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
+        // 1. Recupero i prestiti del lettore
+        ArrayList<Prestito> lista =prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
+
+        // 2. Creo il gestore delle edizioni
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+
+        // 3. Completo le informazioni delle edizioni associate
+        for (Prestito p : lista) {
+            String isbn = p.getCopia().getEdizione().getIsbn();
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+            p.getCopia().setEdizione(edizione);
+        }
+        // 4. Restituisco i prestiti
         return new LinkedHashSet<>(lista);
     }
 }

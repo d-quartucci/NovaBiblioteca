@@ -1,6 +1,9 @@
 package novabiblioteca.service;
 
 import novabiblioteca.dao.RestituzioneDAO;
+import novabiblioteca.model.Edizione;
+import novabiblioteca.model.Prenotazione;
+import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -55,8 +58,36 @@ public class GestoreRestituzione {
         return (int) Math.max(0, ChronoUnit.DAYS.between(scadenza, restituzione));
     }
 
-    public Set<Restituzione> ricercaRestituzione(String codiceFiscale) throws SQLException {
-        ArrayList<Restituzione> lista = restituzioneDAO.doRetrieveByCodiceFiscale(codiceFiscale);
-        return new LinkedHashSet<>(lista);
+    public Set<Restituzione> ricercaRestituzione(String codiceFiscale)
+            throws SQLException {
+
+        if (codiceFiscale == null || codiceFiscale.isBlank()) {
+            throw new IllegalArgumentException("Codice fiscale obbligatorio.");
+        }
+        GestorePrestito gestorePrestito = new GestorePrestito();
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+        
+        // 1. Recupero tutti i prestiti associati al lettore
+        Set<Prestito> prestiti = gestorePrestito.ricercaPrestiti(codiceFiscale);
+
+        // 2. Creo l'insieme delle restituzioni
+        Set<Restituzione> restituzioni = new LinkedHashSet<>();
+
+        // 3. Per ogni prestito cerco la relativa restituzione
+        for (Prestito p : prestiti) {
+            String isbn = p.getCopia().getEdizione().getIsbn();
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+            p.getCopia().setEdizione(edizione);
+            
+            Restituzione restituzione = restituzioneDAO.doRetrieveByPrestitoId(p.getIdPrestito());
+ 
+            // 4. Se esiste, la aggiungo all'insieme
+            if (restituzione != null) {
+            	restituzione.setPrestito(p);
+                restituzioni.add(restituzione);
+            }
+        }
+        // 5. Restituisco le restituzioni trovate
+        return restituzioni;
     }
 }

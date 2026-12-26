@@ -20,14 +20,12 @@ public class Sospensione implements Serializable {
     public Sospensione() {
     }
 
-    public Sospensione(int idSospensione, Date dataInizio, String motivazione,
-                       Date dataFine, StatoSospensione statoSospensione) {
+    public Sospensione(int idSospensione, Date dataInizio, String motivazione, Date dataFine, StatoSospensione statoSospensione) {
         this(dataInizio, motivazione, dataFine, statoSospensione);
         this.idSospensione = idSospensione;
     }
 
-    public Sospensione(Date dataRestituzione, String motivazione,
-                       Date dataFine, StatoSospensione statoSospensione) {
+    public Sospensione(Date dataRestituzione, String motivazione, Date dataFine, StatoSospensione statoSospensione) {
         this.dataInizio = dataRestituzione == null ? null : new Date(dataRestituzione.getTime());
         this.motivazione = motivazione;
         this.dataFine = dataFine == null ? null : new Date(dataFine.getTime());

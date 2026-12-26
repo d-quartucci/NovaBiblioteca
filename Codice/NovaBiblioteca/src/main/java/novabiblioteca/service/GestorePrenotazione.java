@@ -80,9 +80,24 @@ public class GestorePrenotazione {
         prenotazioneDAO.doSaveOrUpdate(prenotazione); 
     }
 
-    public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {
-        if (lettore == null) throw new IllegalArgumentException("Lettore obbligatorio.");
-        return new LinkedHashSet<>(prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale()));
+    public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore)throws SQLException, IllegalArgumentException {
+
+        if (lettore == null)
+            throw new IllegalArgumentException("Lettore obbligatorio.");
+
+        // Recupero le prenotazioni
+        ArrayList<Prenotazione> lista = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
+
+        // Creo il gestore delle edizioni
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+
+        // Recupero l'edizione completa per ogni prenotazione
+        for (Prenotazione p : lista) {
+            String isbn = p.getCopiaPrenotata().getEdizione().getIsbn();
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+            p.getCopiaPrenotata().setEdizione(edizione);
+        }
+        return new LinkedHashSet<>(lista);
     }
 
     public boolean verificaNumeroPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {

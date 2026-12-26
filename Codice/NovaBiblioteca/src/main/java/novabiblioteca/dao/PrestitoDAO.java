@@ -1,8 +1,9 @@
-package novabiblioteca.dao;
+ package novabiblioteca.dao;
 
 import novabiblioteca.model.AccountOperatore;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
@@ -17,9 +18,9 @@ import javax.sql.DataSource;
 public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
 
     private DataSource ds;
-    private static final String QUERY_JOIN = "SELECT p.*, l.codice_fiscale AS LettoreCF, "
+    private static final String QUERY_JOIN = "SELECT p.*, p.codice_fiscale AS LettoreCF, "
             + "l.nome AS LettoreNome, l.cognome AS LettoreCognome, c.id_copia AS CopiaId, c.stato AS CopiaStato, "
-            + "c.isbn, e.titolo AS EdizioneTitolo, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword, "
+            + "c.isbn, a.id_account AS OperatoreId, a.email AS OperatoreEmail, a.password_hash AS OperatorePassword, "
             + "r.id_restituzione AS IdRestituzione, r.data_restituzione AS DataRestituzione, r.ritardo "
             + "FROM prestito p LEFT JOIN lettore_registrato l ON p.codice_fiscale = l.codice_fiscale "
             + "INNER JOIN copia c ON p.id_copia = c.id_copia "
@@ -36,6 +37,15 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     public synchronized void doSaveOrUpdate(Prestito bean) throws SQLException {
         String queryUpdate = "UPDATE prestito SET data_inizio = ?, data_scadenza = ?, attivo = ?, codice_fiscale = ?, id_copia = ?, id_operatore = ? WHERE id_prestito = ?";
         String querySave = "INSERT INTO prestito (data_inizio, data_scadenza, attivo, codice_fiscale, id_copia, id_operatore) VALUES (?, ?, ?, ?, ?, ?)";
+        
+        if (bean == null) {
+            throw new SQLException("Prestito non valido.");
+        }
+
+        if (bean.getRegistratoDa() == null || bean.getRegistratoDa().getIdAccount() <= 0) {
+            throw new SQLException("Il prestito deve essere associato a un operatore.");
+        }
+        
         if (bean.getLettore() == null || bean.getLettore().getCodiceFiscale() == null || bean.getCopia() == null) {
             throw new SQLException("Il prestito deve avere un lettore e una copia associati.");
         }
@@ -45,7 +55,9 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
                 try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
                     impostaParametri(ps, bean);
                     ps.setInt(7, bean.getIdPrestito());
-                    ps.executeUpdate();
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("Prestito non trovato.");
+                    }
                 }
             } else {
                 try (PreparedStatement ps = conn.prepareStatement(querySave, PreparedStatement.RETURN_GENERATED_KEYS)) {
@@ -67,8 +79,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         ps.setBoolean(3, bean.isAttiva());
         ps.setString(4, bean.getLettore().getCodiceFiscale());
         ps.setInt(5, bean.getCopia().getIdCopia());
-        if (bean.getRegistratoDa() == null) ps.setNull(6, java.sql.Types.INTEGER);
-        else ps.setInt(6, bean.getRegistratoDa().getIdAccount());
+        ps.setInt(6, bean.getRegistratoDa().getIdAccount());
     }
 
     @Override
@@ -131,10 +142,27 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         prestito.setDataScadenza(dataScadenza == null ? null : new java.util.Date(dataScadenza.getTime()));
         prestito.setIsAttiva(rs.getBoolean("attivo"));
 
-        LettoreRegistrato lettore = new LettoreRegistrato();
-        lettore.setCodiceFiscale(rs.getString("LettoreCF"));
-        lettore.setNome(rs.getString("LettoreNome"));
-        lettore.setCognome(rs.getString("LettoreCognome"));
+        String codiceFiscale = rs.getString("LettoreCF");
+
+        Lettore lettore;
+
+        String nome = rs.getString("LettoreNome");
+
+        if (nome != null) {
+
+            LettoreRegistrato registrato = new LettoreRegistrato();
+
+            registrato.setCodiceFiscale(codiceFiscale);
+            registrato.setNome(nome);
+            registrato.setCognome(rs.getString("LettoreCognome"));
+
+            lettore = registrato;
+
+        } else {
+
+            lettore = new Lettore(codiceFiscale);
+        }
+
         prestito.setLettore(lettore);
 
         Copia copia = new Copia();
@@ -142,7 +170,6 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         copia.setStato(StatoCopia.valueOf(rs.getString("CopiaStato")));
         Edizione edizione = new Edizione();
         edizione.setIsbn(rs.getString("isbn"));
-        edizione.setTitolo(rs.getString("EdizioneTitolo"));
         copia.setEdizione(edizione);
         prestito.setCopia(copia);
 

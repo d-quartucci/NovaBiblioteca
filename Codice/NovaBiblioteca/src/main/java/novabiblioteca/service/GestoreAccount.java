@@ -116,22 +116,19 @@ public class GestoreAccount {
         return accountDAO.doExistAccountLettore(codiceFiscale);
     }
 
-    public void impostaPassword(AccountLettore lettore, String nuovaPassword) throws SQLException, IllegalArgumentException, IllegalStateException {
-        if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
+    public void impostaPassword(AccountLettore accLettore, String nuovaPassword) throws SQLException, IllegalArgumentException, IllegalStateException {
+        if (accLettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
         if (nuovaPassword == null || nuovaPassword.length() <= 7) {
             throw new IllegalArgumentException("La nuova password deve contenere almeno 8 caratteri.");
         }
-        AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(lettore.getIdAccount());
+        AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(accLettore.getIdAccount());
         if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");
         if (!Boolean.TRUE.equals(account.getIsPasswordTemp())) /* entra se isPasswordTemp=false*/ {
             throw new IllegalStateException("La password non è temporanea.");
         }
-        account.setPassword(nuovaPassword);
+        account.setPassword(toHash(nuovaPassword));
         account.setIsPasswordTemp(Boolean.FALSE);
         accountDAO.doSaveOrUpdate(account);
-        lettore.setPassword(nuovaPassword);
-        lettore.setIsPasswordTemp(Boolean.FALSE);
-        //lettore e' l'oggetto gia' presente nella sessione dell'utente? per questo viene modificato anche questo oltre ad account?
     }
 
     public Account verificaCredenziali(String email, String password) throws SQLException {
