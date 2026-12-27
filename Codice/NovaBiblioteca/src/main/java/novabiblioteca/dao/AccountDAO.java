@@ -337,6 +337,30 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
 
         return null;
     }
+    
+    public synchronized AccountLettore doRetrieveByCodiceFiscale(String codiceFiscale) throws SQLException {
+
+        String query =
+                "SELECT a.*, al.codice_fiscale, al.isPasswordTemp, lr.nome, lr.cognome "
+                + "FROM account a "
+                + "INNER JOIN account_lettore al ON a.id_account = al.id_account "
+                + "INNER JOIN lettore_registrato lr ON al.codice_fiscale = lr.codice_fiscale "
+                + "WHERE al.codice_fiscale = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setString(1, codiceFiscale);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return (AccountLettore) mapResultSetToBean(rs);
+                }
+            }
+        }
+
+        return null;
+    }
 
     public synchronized boolean doExistId(Integer idAccount) throws SQLException {
 

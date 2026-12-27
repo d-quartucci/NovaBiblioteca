@@ -19,7 +19,7 @@ public class RegistraLettoreServlet extends HttpServlet {
         super();
     }
 
-    //Prepara la pagina di registrazione o mostra la password temporanea
+    //Prepara la pagina di registrazione  o mostra la pagina con la password temporanea
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		HttpSession sessione = request.getSession();
 		String passwordTemporanea = (String) sessione.getAttribute("passwordTemporanea");
@@ -51,12 +51,12 @@ public class RegistraLettoreServlet extends HttpServlet {
 				response.sendRedirect(request.getContextPath() + "/admin/registraLettore");
 				return;	
 			} catch (IllegalArgumentException | IllegalStateException ex) {
-				request.setAttribute("errore", ex.getMessage());
+				request.setAttribute("log", ex.getMessage());
 			} catch (SQLException ex) {
-				request.setAttribute("errore", "Errore di creazione dell'account:" + ex);
+				request.setAttribute("log", "Errore di creazione dell'account:" + ex);
 			}
 		} else {
-			request.setAttribute("errore", "È necessario il consenso al trattamento dei dati.");
+			request.setAttribute("log", "È necessario il consenso al trattamento dei dati.");
             mostraPagina(request, response);	
 		}
 		//In caso di errore, viene mostrato di nuovo il form

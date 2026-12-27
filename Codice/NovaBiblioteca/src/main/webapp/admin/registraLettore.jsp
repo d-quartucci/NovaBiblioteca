@@ -13,9 +13,6 @@
 	</c:if>
 	
 	<c:if test="${empty passwordTemporanea}">
-	<c:if test="${not empty errore}">
-		<p>Errore: ${errore}</p>
-	</c:if>
 		<section class="contenitore" id="sezioneRegister">
 		<form id="registerForm" name="registerForm" method="POST" action="${pageContext.request.contextPath}/admin/registraLettore">
 		
@@ -55,6 +52,11 @@
 				<a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}">Annulla</a>
 			</div>
 		</form>
+		<section id="log">
+		<c:if test="${not empty log}">
+			<p>${log}</p>
+		</c:if>
+		</section>	
 	</section>
 	</c:if>
 	

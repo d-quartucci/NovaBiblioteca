@@ -1,47 +1,68 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<section id="sezioneRegister">
+	<c:if test="${not empty passwordTemporanea}">
+		<h1 class="presentazione">Reset della password completato</h1>
+		<p>Password temporanea: <strong><c:out value="${passwordTemporanea}"/></strong></p>
+		<p>Comunicala al lettore: non verrà mostrata di nuovo.</p>
+		<form method="GET" action="${pageContext.request.contextPath}/admin/GestioneAccount">
+			<button type="submit">Conferma</button>
+		</form>
+	</c:if>
 	
-	<section class="datiLettore">
-         <p>Codice fiscale: ${lettore.codiceFiscale}</p>
+	<c:if test="${empty passwordTemporanea}">
+	<h1 class="presentazione">Modificando ${codiceFiscale}</h1>
+		<section class="contenitore" id="sezioneRegister">
+		<form id="modifyForm" name="modifyForm" method="POST" action="${pageContext.request.contextPath}/admin/modificaLettore">
+		<input type="hidden" name="tipo" value="modifica">
+			<fieldset>
+			<div>
+				<label for="codiceFiscale">Codice Fiscale:</label>
+				<input name="codiceFiscale" id="codiceFiscale" value="${codiceFiscale}" readonly/>
+			</div>
+			</fieldset>
+			
+			<fieldset>
+				<legend>Credenziali di accesso</legend>
+				<div class="riga">
+					<label for="email">Email:</label>
+					<input name="email" id="email" type="text" pattern="^\S+@\S+\.\S+$" value="${account.email}" required/>
+				</div>	
+			</fieldset>
+
+			<fieldset>
+				<legend>Informazioni</legend>
+				<div class="riga">
+					<label for="nome">Nome:</label>
+					<input name="nome" id="nome" type="text" value="${account.lettoreRegistrato.nome}" required/>
+				</div>
+				
+	   			<div class="riga">
+					<label for="cognome">Cognome:</label>
+					<input name="cognome" id="cognome" type="text" value="${account.lettoreRegistrato.cognome}" required/>
+				</div>
+			</fieldset>
+
+			<div class="riga">
+				<button type="submit" id="submitModifica">Conferma</button>
+				<a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}">Annulla</a>
+			</div>
+		</form>
+		
+		<form id="resetPassword" name="resetPassword" method="POST" action="${pageContext.request.contextPath}/admin/modificaLettore">
+			<input type="hidden" name="codiceFiscale" value="${codiceFiscale}">
+			<input type="hidden" name="tipo" value="resetPassword">
+			<button type="submit" id="submitReset">Reset Password</button>
+		</form>
 	</section>
-	<section class="resetPassword">
-		<div class="azioni"> 
-			 <form action="${pageContext.request.contextPath}/admin/ResetPasswordServlet" method="POST">
-	          <button type="submit" class="resetPassword" >
-					Reset password
-	            </button>
-	        </form>
-	    </div> 
-		<c:if test="${not empty passwordProvvisoria}">
-            <div class="passwordGenerata">
-                <h3>Password provvisoria generata</h3>
-                <p>
-                    Comunica questa password al lettore attraverso
-                    un canale sicuro. Al prossimo accesso dovrà
-                    modificarla.
-                </p>
-                <input type="text" value="${passwordProvvisoria}" readonly>
-            </div>
-        </c:if>
-    </section>
-	<section class="datiLettore">
-		<div class= "modificaDati">
-		  <form action="${pageContext.request.contextPath}/admin/ModificaLettoreServlet" method="POST">
-	         <label for="nome">Nome: </label>
-	         <input type="text" name="nome" value="${lettore.nome}" maxlength="30" required><br>
-	         <label for="cognome">Cognome: </label>
-			 <input type="text" name="cognome" value="${lettore.cognome}"maxlength="30" required><br>
-			 <label for="email">Email: </label>
-			 <input type="text" name="email" value="${lettore.email}" maxlength="30" required><br>
-			 <div class="azioni"> 
-	      		<button type="submit" id="conferma" class="conferma">Conferma</button>
-			 </div>
-	      </form>
-	      <div class= "AnnullaModifica">
-	         <form action="${pageContext.request.contextPath}/admin/AnnullaModificaLettoreServlet" method="POST">
-           		<button type="submit" class="annulla">Annulla</button>
-            </form>
-          </div>
-    	</div>
-	</section>
+	
+	<section id="log">
+		<c:if test="${not empty log}">
+			<p>${log}</p>
+		</c:if>
+	</section>	
+	
+	</c:if>
+</section>
