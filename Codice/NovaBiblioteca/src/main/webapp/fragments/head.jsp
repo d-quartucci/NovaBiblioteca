@@ -10,6 +10,9 @@
     <!-- Bootswatch Slate per Bootstrap 6.0.0-alpha.2 -->
 <link rel="stylesheet"
       href="https://bootswatch.com/6/slate/bootstrap.min.css">
+<!-- Bootstrap Icons (ad esempio per la mail -->
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
 	
 	<!-- IL NOSTRO CSS -->
 <link rel="stylesheet"
