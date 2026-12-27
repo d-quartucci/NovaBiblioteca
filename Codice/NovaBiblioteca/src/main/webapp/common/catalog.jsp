@@ -172,18 +172,60 @@
 	</section>
 	
 	
-	<section id="risultati">
-		<c:if test="${not empty listaEdizioni}">
-			<c:forEach var="e" items="${listaEdizioni}">
-				<div class="informazioniProdotto contenitore">
-					<h3><a href="${pageContext.request.contextPath}/edizione?isbn=${e.isbn}">${e.titolo} (${e.editore}) - <c:forEach var="a" items="${e.autore}" varStatus="stato"><c:out value="${a}"/>${stato.last ? '.' : ', '}</c:forEach></a></h3>
-				</div>
-			</c:forEach>
-		</c:if>
-		<c:if test="${empty listaEdizioni}">
-			<h3 id="nessunRisultato"> Non è stato trovato alcun risultato! </h3>
-		</c:if>
-	</section>
+	<!-- risultati ricerca -->
+	<section id="risultati" class="container py-4">
+    <c:if test="${not empty listaEdizioni}">
+        <h2 class="h4 mb-4">Edizioni trovate</h2> <!-- heading -->
+        <div class="d-grid gap-3"> <!-- contenitore -->
+            <!-- Stampa ogni edizione -->
+            <c:forEach var="e" items="${listaEdizioni}"> <!-- inizio for each -->
+                <article class="card shadow-sm position-relative"> <!-- Un <article> è definito come un frammento indipendente e autonomo di contenuto -->
+                    <div class="card-body"> <!-- div con card per farlo esteticamente distinguibile -->
+                        <!-- Titolo -->
+                        <h3 class="h4 card-title mb-3">
+                            <a href="${pageContext.request.contextPath}/edizione?isbn=${e.isbn}"
+                               class="stretched-link link-body-emphasis text-decoration-none">
+                                <c:out value="${e.titolo}"/>
+                            </a>
+                        </h3>
+
+                        <!-- Editore -->
+                        <p class="mb-2 text-body-secondary">
+                            <span class="fw-semibold">Editore:</span>
+                            <c:out value="${e.editore}"/>
+                        </p>
+
+                        <!-- Autori -->
+                        <p class="mb-0 text-body-secondary">
+                            <span class="fw-semibold">Autori:</span>
+
+                            <c:forEach var="a" items="${e.autore}" varStatus="stato">
+                                <c:out value="${a}"/>${stato.last ? '' : ', '}
+                            </c:forEach>
+                        </p>
+                        
+                    </div>
+                </article>
+            </c:forEach> <!-- fine for each -->
+        </div>
+    </c:if>
+
+    <!-- Nessun risultato -->
+    <c:if test="${empty listaEdizioni}">
+        <div class="alert alert-info text-center" role="status">
+            <h3 id="nessunRisultato" class="h5 alert-heading">
+                Nessun risultato trovato
+            </h3>
+            <p class="mb-0">
+                Non è stato trovato alcun risultato.
+                Prova a modificare i filtri di ricerca.
+            </p>
+        </div>
+
+    </c:if>
+	</section>	
+
+
 	
 	<jsp:include page="/fragments/footer.jsp"/>
 </body>
