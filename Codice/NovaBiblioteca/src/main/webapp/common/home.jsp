@@ -16,7 +16,7 @@
 <body>
 <jsp:include page="/fragments/header.jsp"/>
 
-<section id="benvenuto" class="contenitore text-center text-cursive">
+<section id="benvenuto" class="contenitore text-center">
 	<!-- non sei loggato => benvenuto! -->
 	<c:if test="${empty sessionScope.utente}">	
 		<h1>Benvenuto su NovaBiblioteca</h1>

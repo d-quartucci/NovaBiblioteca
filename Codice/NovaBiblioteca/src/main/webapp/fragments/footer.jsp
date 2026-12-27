@@ -4,14 +4,14 @@
     <div class="container">
         <div class="row gy-3">
 
-            <div class="col-md-8">
+            <div class="md:col-8">
                 <p class="mb-1">
-                    <strong>NovaBiblioteca</strong>:
-                    i tuoi servizi di biblioteca online.
+                    <strong>NovaBiblioteca</strong>
+                    <br>i tuoi servizi di biblioteca online.
                 </p>
             </div>
 
-            <div class="col-md-4">
+            <div class="md:col-4">
                 <h2 class="h6">Link utili</h2>
 
                 <ul class="list-unstyled mb-0">
@@ -31,8 +31,8 @@
 
         </div>
 
-        <div class="border-top mt-3 pt-3">
-            <p class="small text-body-secondary mb-0">
+        <div class="border-top mt-3 pt-3 text-center">
+            <p class="small fg-3 mb-0">
                 © 2026 NovaBiblioteca – Progetto universitario
             </p>
         </div>
