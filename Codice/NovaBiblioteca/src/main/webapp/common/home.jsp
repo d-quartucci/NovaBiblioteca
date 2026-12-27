@@ -16,12 +16,14 @@
 <body>
 <jsp:include page="/fragments/header.jsp"/>
 
-<section id="benvenuto" class="contenitore">
+<section id="benvenuto" class="contenitore text-center text-cursive">
+	<!-- non sei loggato => benvenuto! -->
 	<c:if test="${empty sessionScope.utente}">	
-		<h1>Benvenuto su NovaBiblioteca.</h1>
+		<h1>Benvenuto su NovaBiblioteca</h1>
+	<!-- sei loggato => bentornato! -->
 	</c:if>
 	<c:if test="${not empty sessionScope.utente}">	
-		<h1>Bentornato su NovaBiblioteca.</h1>
+		<h1>Bentornato su NovaBiblioteca</h1>
 	</c:if>
 </section>
 
