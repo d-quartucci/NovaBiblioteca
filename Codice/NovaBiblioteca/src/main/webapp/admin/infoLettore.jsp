@@ -25,7 +25,7 @@
         
             <!-- MODIFICA -->
         <c:if test="${registrato}">
-            <form action="${pageContext.request.contextPath}/admin/ModificaLettoreServlet" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/modificaLettore" method="POST">
                 <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}">
 				<button type="submit" class="bottoneModifica">Modifica</button>
             </form>

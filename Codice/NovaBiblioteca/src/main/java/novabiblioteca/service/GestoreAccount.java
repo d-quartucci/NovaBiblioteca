@@ -101,6 +101,10 @@ public class GestoreAccount {
     public LettoreRegistrato ricercaLettore(String codiceFiscale) throws SQLException {
         return accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
     }
+    
+    public AccountLettore ricercaAccountLettore(String codiceFiscale) throws SQLException {
+        return accountDAO.doRetrieveByCodiceFiscale(codiceFiscale);
+    }
 
     public String impostaPasswordTemp(AccountLettore lettore) throws SQLException, IllegalArgumentException {
         if (lettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
