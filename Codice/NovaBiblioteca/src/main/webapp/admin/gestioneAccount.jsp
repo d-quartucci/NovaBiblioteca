@@ -3,7 +3,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
  <!-- Sezione ricerca Utente-->
  	<section class= "contenitore" id="filtriUtentiAdmin" >
-    	<form id= "formFiltriAdmin"  name= "formFiltriAdmin" method="POST" action="${pageContext.request.contextPath}/admin/CercaLettori">
+    	<form id= "formFiltriAdmin"  name= "formFiltriAdmin" method="POST" action="${pageContext.request.contextPath}/admin/cercaLettori">
     		<label for = "CFlettore">Codice Fiscale: </label>
     		<input type= "text" id= "CFlettore" name = "CFLettore">
     		<button type="submit" class="bottoneCerca">Cerca</button>

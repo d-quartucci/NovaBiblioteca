@@ -18,7 +18,7 @@ import java.util.Set;
 
 
 
-@WebServlet("/admin/CercaLettori")
+@WebServlet("/admin/cercaLettori")
 public class CercaLettoriServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	

@@ -17,7 +17,7 @@
     
     		<!-- REGISTRA -->
         <c:if test="${not registrato}">
-            <form action="${pageContext.request.contextPath}/admin/RegisterServlet" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/registraLettore" method="GET">
                 <input type="hidden" name="codiceFiscale" value="${codiceFiscale}">
                 <button type="submit" class="bottoneRegistra">Registra</button>
             </form>

@@ -35,9 +35,18 @@ public class GestoreAccount {
         if (nuovoAccount == null) {
             throw new IllegalArgumentException("Account obbligatorio.");
         }
+        
+        LettoreRegistrato lettore = nuovoAccount.getLettoreRegistrato();
+        
+        if(lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+        	throw new IllegalArgumentException("Codice fiscale non valido");
+        }
+        
+        if (lettore.getNome() == null || lettore.getNome().isBlank() || lettore.getCognome() == null || lettore.getCognome().isBlank()) {
+            throw new IllegalArgumentException("Nome e cognome sono obbligatori.");
+        }
 
-        if (nuovoAccount.getEmail() == null
-                || nuovoAccount.getEmail().isBlank()) {
+        if (nuovoAccount.getEmail() == null || !nuovoAccount.getEmail().matches("^\\S+@\\S+\\.\\S+$")) {
             throw new IllegalArgumentException("L'e-mail è obbligatoria.");
         }
 
@@ -45,26 +54,14 @@ public class GestoreAccount {
             throw new IllegalStateException("Esiste già un account associato a questa e-mail.");
         }
 
-        if (nuovoAccount.getLettoreRegistrato() == null
-                || nuovoAccount.getLettoreRegistrato().getCodiceFiscale() == null
-                || nuovoAccount.getLettoreRegistrato().getCodiceFiscale().isBlank()) {
-            throw new IllegalArgumentException("L'account deve essere associato a un lettore registrato.");
-        }
-
         // Recupera il lettore tramite codice fiscale
-        String codiceFiscale = nuovoAccount.getLettoreRegistrato().getCodiceFiscale();
-
-        novabiblioteca.model.LettoreRegistrato lettore = accountDAO.doRetrieveLettoreByCodiceFiscale(codiceFiscale);
-
-        if (lettore == null) {
-            throw new IllegalArgumentException("Lettore non trovato.");
-        }
+        String codiceFiscale = lettore.getCodiceFiscale();
 
         // Verifica che il lettore non abbia già un account
         if (accountDAO.doExistAccountLettore(codiceFiscale)) {
             throw new IllegalStateException("Il lettore possiede già un account.");
         }
-        nuovoAccount.setLettoreRegistrato(lettore);
+
         String passwordTemporanea = generaPasswordTemporanea();
 
         nuovoAccount.setPassword(toHash(passwordTemporanea));
@@ -74,6 +71,12 @@ public class GestoreAccount {
         accountDAO.doSaveOrUpdate(nuovoAccount);
 
         return passwordTemporanea;
+    }
+    
+    public String registraLettore(String codiceFiscale, String email, String nome, String cognome) throws SQLException {
+    	AccountLettore account = new AccountLettore(Boolean.TRUE, email, null);
+    	account.setLettoreRegistrato(new LettoreRegistrato(codiceFiscale, nome, cognome));
+    	return aggiungiAccount(account);
     }
 
     public Account modificaAccount(AccountLettore accountModificato) throws SQLException, IllegalArgumentException {
