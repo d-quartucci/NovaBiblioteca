@@ -13,6 +13,10 @@
 <!-- Bootstrap Icons (ad esempio per la mail -->
 <link rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<!-- javascript di bootstrap -->
+<script type="module"
+    src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js">
+</script>
 	
 	<!-- IL NOSTRO CSS -->
 <link rel="stylesheet"
