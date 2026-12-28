@@ -47,7 +47,7 @@
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
         <div class="card p-3 text-center h-100">
-            <form action="${pageContext.request.contextPath}/admin/RevocaSospensione" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
                   <button type="submit" class="bottoneRevoca">Revoca</button>
             </form>
@@ -104,7 +104,7 @@
 				    	</div>
 				    </c:if>
 				    <c:if test="${!restituito}">
-				       <form action="${pageContext.request.contextPath}/admin/RegistraRestituzioneServlet" method="POST">
+				       <form action="${pageContext.request.contextPath}/admin/registraRestituzione" method="POST">
 				            <input type="hidden" name="idCopia" value="${p.copia.idCopia}">
 				            <input type="hidden" name="codifceFiscale" value="${lettore.codiceFiscale}"> <!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
 				           	<button type="submit" class="perestito">

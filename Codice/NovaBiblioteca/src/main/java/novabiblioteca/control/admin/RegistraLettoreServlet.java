@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 @WebServlet("/admin/registraLettore")
-public class registraLettoreServlet extends HttpServlet {
+public class RegistraLettoreServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
     //Prepara la pagina di registrazione  o mostra la pagina con la password temporanea

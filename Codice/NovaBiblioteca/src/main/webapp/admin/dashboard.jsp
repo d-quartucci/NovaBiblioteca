@@ -16,12 +16,12 @@
 	<!-- sidebar -->
     <nav id="admin-sidebar" class="card p-3 shadow">
         <div id="admin-menu" class="d-grid gap-3">
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestioneAccount">Gestione Lettori</a>
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestioneCatalogo">Gestione Catalogo</a>
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestionePrenotazione">Gestione Prenotazioni</a>
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestionePrestiti">Gestione Prestiti</a>
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestioneRestituzioni">Gestione Restituzioni</a>
-            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/GestioneSospensioni">Gestione Sospensioni</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneAccount">Gestione Lettori</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneCatalogo">Gestione Catalogo</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestionePrenotazione">Gestione Prenotazioni</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestionePrestiti">Gestione Prestiti</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneRestituzioni">Gestione Restituzioni</a>
+            <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneSospensioni">Gestione Sospensioni</a>
         </div>
     </nav>
 

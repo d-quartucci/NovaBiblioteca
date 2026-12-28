@@ -162,7 +162,10 @@
 	    </div>
 	</section>
 	
-	
+	<section id="aggiuntaEdizione">
+		<a href="${pageContext.request.contextPath}/aggiungiEdizione">Aggiungi edizione</a>
+	</section>
+
 	<!-- risultati ricerca -->
 	<section id="risultati" class="container py-4">
     <c:if test="${not empty listaEdizioni}">

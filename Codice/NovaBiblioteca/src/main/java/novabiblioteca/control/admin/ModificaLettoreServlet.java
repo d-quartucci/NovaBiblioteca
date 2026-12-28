@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 @WebServlet("/admin/modificaLettore")
-public class modificaLettoreServlet extends HttpServlet {
+public class ModificaLettoreServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     //Prepara la pagina di modifica o mostra la pagina con la password temporanea
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

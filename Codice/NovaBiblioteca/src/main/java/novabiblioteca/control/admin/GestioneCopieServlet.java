@@ -15,7 +15,7 @@ import java.sql.SQLException;
 import java.util.Set;
 
 @WebServlet("/admin/gestioneCopie")
-public class gestioneCopieServlet extends HttpServlet {
+public class GestioneCopieServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     //Carica l'edizione e le relative copie attive

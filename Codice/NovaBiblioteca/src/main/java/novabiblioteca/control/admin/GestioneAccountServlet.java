@@ -8,8 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
  
-@WebServlet("/admin/GestioneAccount")
-public class gestioneAccountServlet extends HttpServlet {
+@WebServlet("/admin/gestioneAccount")
+public class GestioneAccountServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
  
     protected void doGet(HttpServletRequest request, HttpServletResponse response)throws ServletException, IOException {

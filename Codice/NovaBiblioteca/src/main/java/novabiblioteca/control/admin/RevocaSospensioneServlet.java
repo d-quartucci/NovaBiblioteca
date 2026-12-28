@@ -11,8 +11,8 @@ import novabiblioteca.service.GestoreSospensione;
 import java.io.IOException;
 import java.sql.SQLException;
 
-@WebServlet("/admin/RevocaSospensione")
-public class revocaSospensioneServlet extends HttpServlet {
+@WebServlet("/admin/revocaSospensione")
+public class RevocaSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     private static final String PAGINA_INFO_LETTORE = "/admin/cercaLettori";
     

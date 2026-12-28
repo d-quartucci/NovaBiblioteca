@@ -9,7 +9,7 @@ import java.io.IOException;
 
 
 @WebServlet("/admin/sospendiLettore")
-public class sospendiLettoreServlet extends HttpServlet {
+public class SospendiLettoreServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
