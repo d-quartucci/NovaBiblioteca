@@ -4,9 +4,10 @@
  <!-- Sezione ricerca Utente-->
  	<section class= "contenitored" id="filtriUtentiAdmin" >
     	<form id= "formFiltriAdmin"  name= "formFiltriAdmin" method="POST" action="${pageContext.request.contextPath}/admin/cercaLettori">
-    		<label for = "CFlettore">Codice Fiscale: </label>
-    		<input type= "text" id= "CFlettore" name = "CFLettore">
-    		<button type="submit" class="bottoneCerca">Cerca</button>
+			<div class="input-group w-75 mx-auto my-3">
+	    		<input type="text" id="CFlettore" placeholder="Codice Fiscale del lettore" name="CFLettore" class="form-control">
+	    		<button type="submit" class="bottoneCerca btn-solid theme-primary">Cerca</button>
+    		</div>
     	</form>
     	<c:if test="${not empty errore}">
     		<p class="erroreRicerca">${errore}</p>
