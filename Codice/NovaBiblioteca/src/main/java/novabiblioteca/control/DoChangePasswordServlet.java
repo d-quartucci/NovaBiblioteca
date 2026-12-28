@@ -34,7 +34,7 @@ public class DoChangePasswordServlet extends HttpServlet {
 			gestoreAccount.impostaPassword(accountLettore, nuovaPassword);
 		} catch(SQLException ex) {
 			ex.printStackTrace();
-			request.getSession().setAttribute("errorMessage", "Errore durante il cambiamento della password: " + ex.getMessage());
+			request.getSession().setAttribute("errorMessage", "Errore durante il cambiamento della password.");
             response.sendRedirect(request.getContextPath() + "/common/error.jsp");
 		}
 		session.invalidate();
