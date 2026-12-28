@@ -6,7 +6,7 @@
 <head>
 	<meta charset="UTF-8">
 	<title>Amministrazione NovaBiblioteca</title>
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css" type="text/css">
+	<jsp:include page="/fragments/head.jsp"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
@@ -14,14 +14,34 @@
 	
 	<!-- MENU -->
 	<nav class="MenuGestione">
-		<ul>
-			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneAccount">Gestione Lettori</a></li>
-			<li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneCatalogo">Gestione Catalogo</a></li>
-	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestionePrenotazione">Gestione Prenotazioni</a></li>
-	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestionePrestiti">Gestione Prestiti</a></li>
-	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneRestituzioni">Gestione Restituzioni</a></li>
-	        <li class="selettore"><a href="${pageContext.request.contextPath}/admin/GestioneSospensioni">Gestione Sospensioni</a></li>
-        </ul>
+	<div class = "card w-75 mt-5 mx-auto p-4 shadow">
+	<div class="d-grid gap-3">
+		<a class="btn-solid theme-primary btn-lg"
+		 href="${pageContext.request.contextPath}/admin/GestioneAccount">
+		 	Gestione Lettori
+		 </a>
+		<a class="btn-solid theme-primary btn-lg"
+		 href="${pageContext.request.contextPath}/admin/GestioneCatalogo">
+		 	Gestione Catalogo
+		</a>
+        <a class="btn-solid theme-primary btn-lg"
+         href="${pageContext.request.contextPath}/admin/GestionePrenotazione">
+         	Gestione Prenotazioni
+       	</a>
+        <a class="btn-solid theme-primary btn-lg"
+         href="${pageContext.request.contextPath}/admin/GestionePrestiti">
+         	Gestione Prestiti
+       	</a>
+        <a class="btn-solid theme-primary btn-lg"
+         href="${pageContext.request.contextPath}/admin/GestioneRestituzioni">
+         	Gestione Restituzioni
+       	</a>
+        <a class="btn-solid theme-primary btn-lg"
+         href="${pageContext.request.contextPath}/admin/GestioneSospensioni">
+        	Gestione Sospensioni
+       	</a>
+    </div>
+    </div>
     </nav>
     
     <!-- CONTENUTO DINAMICO 
