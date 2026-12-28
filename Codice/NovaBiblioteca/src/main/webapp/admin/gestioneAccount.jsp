@@ -2,7 +2,7 @@
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
  <!-- Sezione ricerca Utente-->
- 	<section class= "contenitore" id="filtriUtentiAdmin" >
+ 	<section class= "contenitored" id="filtriUtentiAdmin" >
     	<form id= "formFiltriAdmin"  name= "formFiltriAdmin" method="POST" action="${pageContext.request.contextPath}/admin/cercaLettori">
     		<label for = "CFlettore">Codice Fiscale: </label>
     		<input type= "text" id= "CFlettore" name = "CFLettore">

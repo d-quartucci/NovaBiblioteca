@@ -2,28 +2,40 @@
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
+<div class="card mx-auto p-4 shadow w-50">
 <section class="datiLettore">	
-    <p>Sospensione: ${lettore.codiceFiscale}</p>
+	    <h4>Sospensione ${lettore.codiceFiscale}</h4>
 </section>
 <section class = "RegistrazioneSospensione">
-	<form action="${pageContext.request.contextPath}/admin/CreaSospensioneServlet" method="POST">
+	<form action="
+	${pageContext.request.contextPath}/admin/CreaSospensioneServlet" method="POST">
+	
 		<section class="motivazione">
 			<label for="messaggio">Motivazione:</label>
-			<textarea id="messaggio" name="messaggio" rows="10" cols="50" required></textarea>
+			<textarea class="form-control" id="messaggio" name="messaggio" rows="10" cols="50" required></textarea>
 		</section>
 		
 		<section class="dataFine">
-			<label for="dataFine">Fino a:</label>
-			<input type="date" id="dataFine" name="dataFine" required>
+			<div class="form-field mb-4">
+			  <label for="datepickerInput" class="form-label">Fino a: </label>
+			  <div class="form-control form-adorn">
+			    <input type="text" name="dataFine" class="form-ghost" id="dataFine" data-bs-locale="en-US" data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerButton" data-bs-show-on-focus="false" autocomplete="off" placeholder="MM/DD/YYYY" required>
+			    <button type="button" class="btn-icon" id="datepickerButton" aria-label="Choose departure date">
+			      <i class="bi bi-calendar-week" aria-hidden="true"></i>
+			    </button>
+			  </div>
+			</div>
 		</section>
+		
 		<div class="azioni"> 
-			<button type="submit" id="conferma" class="conferma">Conferma</button>
+			<button type="submit" id="conferma" class="conferma btn-solid theme-success">Conferma</button>
 		</div>
 
 	</form>
 	<div class= "AnnullaSospensione">
 		<form action="${pageContext.request.contextPath}/admin/AnnullaSospensioneLettoreServlet" method="POST">
-		      <button type="submit" class="annulla">Annulla</button>
+		      <button type="submit" class="annulla btn-solid theme-danger">Annulla</button>
 		</form>
 	</div>  
 </section>
+</div>
