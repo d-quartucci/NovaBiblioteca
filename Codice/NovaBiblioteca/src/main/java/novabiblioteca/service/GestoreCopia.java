@@ -47,7 +47,7 @@ public class GestoreCopia {
         return copia;
     }
 
-    public void rimuoviCopia(Copia copia) throws SQLException, IllegalArgumentException {
+    public void rimuoviCopia(Copia copia) throws SQLException, IllegalArgumentException, IllegalStateException {
         if (copia == null) throw new IllegalArgumentException("Copia obbligatoria.");
         if (copia.getStato() != StatoCopia.DISPONIBILE) {
             throw new IllegalStateException("È possibile rimuovere soltanto una copia disponibile.");
@@ -83,6 +83,18 @@ public class GestoreCopia {
         if (edizione == null) throw new IllegalArgumentException("Edizione obbligatoria.");
         ArrayList<Copia> lista = copiaDAO.doRetrieveByEdizione(edizione.getIsbn());
         return new LinkedHashSet<>(lista);
+    }
+    
+    public Set<Copia> getCopieAttiveByEdizione(Edizione edizione) throws SQLException, IllegalArgumentException {
+        if (edizione == null) throw new IllegalArgumentException("Edizione obbligatoria.");
+        ArrayList<Copia> lista = copiaDAO.doRetrieveByEdizione(edizione.getIsbn());
+        //Rimuove tutte le copia inattive
+        lista.removeIf(c -> c.getStato() == StatoCopia.INATTIVA);
+        return new LinkedHashSet<>(lista);
+    }
+    
+    public Copia getCopiaById(int idCopia) throws SQLException, IllegalArgumentException {
+    	return copiaDAO.doRetrieveByKey(idCopia);
     }
     
     public Copia ricercaCopiaDisponibile(Edizione edizione) throws SQLException, IllegalArgumentException {

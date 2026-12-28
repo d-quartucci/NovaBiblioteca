@@ -45,16 +45,16 @@ public class InformazioniAccountServlet extends HttpServlet {
 				request.setAttribute("sospensione", sospensione);
 				request.getRequestDispatcher("/user/infoAccount.jsp").forward(request, response);
 			}	else {
-				request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina delle informazioni del lettore: l'id non è quello associato al lettore.");
-		        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+				request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina delle informazioni del lettore: l'ID non è quello associato al lettore.");
+				request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 			}
 		} catch(NumberFormatException ex) {
-			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina delle informazioni del lettore: l'id non è valido.");
-	        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina delle informazioni del lettore: l'ID non è valido.");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 		} catch (SQLException ex) {
 			ex.printStackTrace();
 			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina delle informazioni del lettore.");
-	        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 		}
 		
 	}
