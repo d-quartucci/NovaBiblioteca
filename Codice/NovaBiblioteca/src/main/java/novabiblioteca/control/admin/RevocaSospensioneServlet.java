@@ -1,4 +1,4 @@
-package novabiblioteca.control;
+package novabiblioteca.control.admin;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,9 +11,6 @@ import novabiblioteca.service.GestoreSospensione;
 import java.io.IOException;
 import java.sql.SQLException;
 
-/**
- * Servlet implementation class RevocaSospensioneServlet
- */
 @WebServlet("/admin/RevocaSospensione")
 public class RevocaSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
@@ -43,7 +40,6 @@ public class RevocaSospensioneServlet extends HttpServlet {
 
 	            sospensione.revocaSospensione(lettore);
 
-	            // Successo: ricarico le informazioni del lettore, ora con stato "Attivo"
 	            response.sendRedirect(request.getContextPath() + PAGINA_INFO_LETTORE
 	                    + "?codiceFiscale=" + codiceFiscale);
 

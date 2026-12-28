@@ -1,4 +1,4 @@
-package novabiblioteca.control;
+package novabiblioteca.control.admin;
  
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

@@ -1,4 +1,4 @@
-package novabiblioteca.control;
+package novabiblioteca.control.admin;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -28,8 +28,7 @@ public class CercaLettoriServlet extends HttpServlet {
 		
         // 1) controllo solo sulla lunghezza, maiuscole/minuscole non contano
         if (codiceFiscale == null || codiceFiscale.trim().length() != 16) {
-            request.setAttribute("errore", "Il codice fiscale deve avere 16 caratteri.");
-            mostraPaginaLettore(request, response);
+        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
             return;
         }
         codiceFiscale = codiceFiscale.trim();
@@ -58,8 +57,7 @@ public class CercaLettoriServlet extends HttpServlet {
             request.setAttribute("statoSospensione", sospensione.verificaSospensione(codiceFiscale));
 
         } catch (SQLException e) {
-            request.setAttribute("errore", "Errore durante la ricerca del lettore.");
-            getServletContext().log("Errore nella ricerca del lettore", e);
+        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
         }
         mostraPaginaLettore(request, response);
     }
