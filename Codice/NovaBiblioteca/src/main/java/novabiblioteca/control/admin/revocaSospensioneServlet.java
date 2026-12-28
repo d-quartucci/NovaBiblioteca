@@ -12,13 +12,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 @WebServlet("/admin/RevocaSospensione")
-public class RevocaSospensioneServlet extends HttpServlet {
+public class revocaSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
-    public RevocaSospensioneServlet() {
-        super();
-    }
-
     private static final String PAGINA_INFO_LETTORE = "/admin/cercaLettori";
     
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

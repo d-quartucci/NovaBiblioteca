@@ -21,15 +21,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
-@WebServlet("/admin/CreaSospensione")
-public class DoSpensioneServlet extends HttpServlet {
+@WebServlet("/admin/doSospensione")
+public class doSpensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
-    private static final String PAGINA_INFO_LETTORE = "/admin/cercaLettori";
-    
-    public DoSpensioneServlet() {
-        super();
-    }
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		

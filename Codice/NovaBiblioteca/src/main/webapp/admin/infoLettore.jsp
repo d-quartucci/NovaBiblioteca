@@ -36,7 +36,7 @@
 		</c:if>
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/SospendiLettore" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/sospendiLettore" method="POST">
                  <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>
@@ -64,7 +64,7 @@
 	                <p>Nessuna prenotazione presente</p>
 	            </c:if>
 					<c:forEach var="pr" items="${prenotazioni}">
-					     <form action="${pageContext.request.contextPath}/admin/RegistraPrestitoServlet" method="POST">
+					     <form action="${pageContext.request.contextPath}/admin/registraPrestito" method="POST">
 					         <input type="hidden" name="idCopia" value="${pr.copiaPrenotata.idCopia}">
 					         <input type="hidden" name="codifceFiscale" value="${lettore.codiceFiscale}"><!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
 					         <button type="submit" class="prenotazione">

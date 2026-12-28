@@ -3,7 +3,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 	
 <section id="sezioneRegister">
-	<form action="${pageContext.request.contextPath}/admin/DoRegistraPrestitoServlet" method="POST">
+	<form action="${pageContext.request.contextPath}/admin/doRegistraPrestito" method="POST">
 		 <fieldset>
 			  <c:if test="${empty codiceFiscale}">				
 				    <label for="codiceFiscale">Codice Fiscale:</label>

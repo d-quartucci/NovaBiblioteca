@@ -8,13 +8,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 
-@WebServlet("/admin/SospendiLettore")
-public class SospendiLettoreServlet extends HttpServlet {
+@WebServlet("/admin/sospendiLettore")
+public class sospendiLettoreServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
-    public SospendiLettoreServlet() {
-        super();
-    }
     
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		

@@ -7,7 +7,7 @@
 	    <h4>Sospensione ${codiceFiscale}</h4>
 </section>
 <section class = "RegistrazioneSospensione">
-	<form action="${pageContext.request.contextPath}/admin/CreaSospensione" method="POST">
+	<form action="${pageContext.request.contextPath}/admin/doSospensione" method="POST">
 		<input type="hidden" name="codiceFiscale" value="${codiceFiscale}">
 		<section class="motivazione">
 			<label for="messaggio">Motivazione:</label>
