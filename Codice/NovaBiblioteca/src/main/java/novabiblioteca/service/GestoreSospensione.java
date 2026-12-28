@@ -32,6 +32,10 @@ public class GestoreSospensione {
     public Set<Sospensione> ricercaSospensione(String codiceFiscale) throws SQLException {
         return new LinkedHashSet<>(sospensioneDAO.doRetrieveByCodiceFiscale(codiceFiscale));
     }
+    
+    public Sospensione ricercaSospensioneAttiva(String codiceFiscale) throws SQLException{
+    	return sospensioneDAO.doRetrieveAttivaByCodiceFiscale(codiceFiscale);
+    }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {
         return sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale);
