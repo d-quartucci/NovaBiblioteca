@@ -2,14 +2,12 @@ package novabiblioteca.service;
 
 import novabiblioteca.dao.RestituzioneDAO;
 import novabiblioteca.model.Edizione;
-import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;

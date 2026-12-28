@@ -7,7 +7,6 @@ import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Sospensione;
 import novabiblioteca.model.StatoSospensione;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.naming.Context;

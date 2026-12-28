@@ -45,6 +45,7 @@
 								<input type="hidden" name="prenotazione" value="${p.idPrenotazione}">
 								<button type="submit" class = "btn-solid theme-danger">Cancella prenotazione</button>
 							</form>
+						</div>
 					</div>
 				</c:forEach>
 			</c:if>

@@ -163,7 +163,7 @@
 	</section>
 	
 	<section id="aggiuntaEdizione">
-		<a href="${pageContext.request.contextPath}/aggiungiEdizione">Aggiungi edizione</a>
+		<a href="${pageContext.request.contextPath}/admin/aggiungiEdizione">Aggiungi edizione</a>
 	</section>
 
 	<!-- risultati ricerca -->

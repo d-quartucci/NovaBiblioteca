@@ -48,8 +48,8 @@ public class DoLoginServlet extends HttpServlet {
 			}
 		} catch(SQLException ex) {
 			ex.printStackTrace();
-			request.getSession().setAttribute("errorMessage", "Errore durante il login: " + ex.getMessage());
-            response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.getSession().setAttribute("errorMessage", "Errore durante il login.");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 		}
 	}
 	

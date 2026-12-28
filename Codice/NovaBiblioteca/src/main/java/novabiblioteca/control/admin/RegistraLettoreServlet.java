@@ -31,6 +31,8 @@ public class RegistraLettoreServlet extends HttpServlet {
 
 	//Viene chiamata quando premo sul tasto per registrare e passa la password temporanea o ricorda il codice fiscale in caso di errore
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		//Per le lettere accentate
+		request.setCharacterEncoding("UTF-8");
 		String codiceFiscale = request.getParameter("codiceFiscale");
 		String email = request.getParameter("email");
 		String nome = request.getParameter("nome");

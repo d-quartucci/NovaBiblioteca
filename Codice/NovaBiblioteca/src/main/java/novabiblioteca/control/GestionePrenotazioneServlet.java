@@ -5,10 +5,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
 import novabiblioteca.model.Prenotazione;
-import novabiblioteca.service.GestoreAccount;
 import novabiblioteca.service.GestorePrenotazione;
 import novabiblioteca.service.GestoreSospensione;
 
@@ -37,12 +35,12 @@ public class GestionePrenotazioneServlet extends HttpServlet {
 				request.setAttribute("listaPrenotazioni", listaPrenotazioni);
 				request.getRequestDispatcher("/user/listaPrenotazioni.jsp").forward(request, response);
 			} catch (IllegalArgumentException ex) {
-				request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina della gestione prenotazioni: " + ex);
-		        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+				request.setAttribute("errorMessage", "Errore durante il caricamento della pagina della gestione prenotazioni: " + ex);
+				request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 			} catch (SQLException ex) {
 				ex.printStackTrace();
-				request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina della gestione prenotazioni.");
-		        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+				request.setAttribute("errorMessage", "Errore durante il caricamento della pagina della gestione prenotazioni.");
+				request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 			}	
 		}
 		else {

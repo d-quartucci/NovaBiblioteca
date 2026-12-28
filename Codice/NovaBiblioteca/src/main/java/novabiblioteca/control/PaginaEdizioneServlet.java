@@ -23,22 +23,22 @@ public class PaginaEdizioneServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String isbn = request.getParameter("isbn").toString();
 		if(isbn == null || isbn.isBlank()) {
-			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: ISBN non valido.");
-            response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: ISBN non valido.");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 		}
 		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try {
 			Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
 			if(edizione == null) {
-				request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: Edizione non trovata.");
-		        response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+				request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: Edizione non trovata.");
+				request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 			}
 			request.setAttribute("edizione", edizione);
 			request.getRequestDispatcher("/common/edizione.jsp").forward(request, response);
 		} catch (SQLException ex) {
 			ex.printStackTrace();
-			request.getSession().setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione.");
-	           response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione.");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 		}
 	}
 

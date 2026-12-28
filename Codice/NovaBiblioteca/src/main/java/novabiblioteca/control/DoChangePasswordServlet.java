@@ -10,7 +10,6 @@ import novabiblioteca.model.AccountLettore;
 import novabiblioteca.service.GestoreAccount;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 @WebServlet("/doChangePassword")
@@ -35,7 +34,8 @@ public class DoChangePasswordServlet extends HttpServlet {
 		} catch(SQLException ex) {
 			ex.printStackTrace();
 			request.getSession().setAttribute("errorMessage", "Errore durante il cambiamento della password.");
-            response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+            return;
 		}
 		session.invalidate();
 		request.getSession().setAttribute("errorLogin", "Effettua l'accesso con la nuova password.");
