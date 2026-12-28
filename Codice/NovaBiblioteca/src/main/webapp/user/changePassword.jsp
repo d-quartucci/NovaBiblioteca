@@ -16,7 +16,7 @@
      role="note">
 
 <div class="alert theme-info" role="alert">
-  <p>In seguito alla registrazione o ad una richiesta di cambio password, devi <strong>inserire una nuova password permanente</strong> per il tuo account!</p>
+  <p>In seguito alla registrazione o ad una richiesta di cambio password, bisogna <strong>inserire una nuova password permanente</strong> per il tuo account!</p>
   <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 

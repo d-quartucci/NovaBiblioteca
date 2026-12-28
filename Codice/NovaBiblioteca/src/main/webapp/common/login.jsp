@@ -29,8 +29,9 @@
 
             <!-- Messaggio di errore -->
             <c:if test="${not empty errorLogin}">
-                <div class="alert alert-danger" role="alert">
-                    ${errorLogin}
+                <div class="alert theme-danger" role="alert">
+                    <p>${errorLogin}</p>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             </c:if>
 
