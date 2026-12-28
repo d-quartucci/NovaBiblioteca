@@ -38,7 +38,7 @@
 		</c:if>
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/SospendiLettoreServlet" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/SospendiLettore" method="POST">
                  <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>
@@ -49,7 +49,7 @@
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
         <div class="card p-3 text-center h-100">
-            <form action="${pageContext.request.contextPath}/admin/RevocaSospensioneServlet" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/RevocaSospensione" method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
                   <button type="submit" class="bottoneRevoca">Revoca</button>
             </form>

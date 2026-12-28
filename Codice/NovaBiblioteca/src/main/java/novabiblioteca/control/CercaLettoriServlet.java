@@ -24,7 +24,7 @@ public class CercaLettoriServlet extends HttpServlet {
 	
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
-		String codiceFiscale = request.getParameter("CFLettore");
+		String codiceFiscale = request.getParameter("codiceFiscale");
 		
         // 1) controllo solo sulla lunghezza, maiuscole/minuscole non contano
         if (codiceFiscale == null || codiceFiscale.trim().length() != 16) {

@@ -5,7 +5,7 @@
  	<section class= "contenitored" id="filtriUtentiAdmin" >
     	<form id= "formFiltriAdmin"  name= "formFiltriAdmin" method="POST" action="${pageContext.request.contextPath}/admin/cercaLettori">
 			<div class="input-group w-75 mx-auto my-3">
-	    		<input type="text" id="CFlettore" placeholder="Codice Fiscale del lettore" name="CFLettore" class="form-control">
+	    		<input type="text" id="codiceFiscale" placeholder="Codice Fiscale del lettore" name="codiceFiscale" class="form-control">
 	    		<button type="submit" class="bottoneCerca btn-solid theme-primary">Cerca</button>
     		</div>
     	</form>

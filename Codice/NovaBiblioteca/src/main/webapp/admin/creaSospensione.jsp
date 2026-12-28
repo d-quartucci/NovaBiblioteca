@@ -33,9 +33,8 @@
 
 	</form>
 	<div class= "AnnullaSospensione">
-		<form action="${pageContext.request.contextPath}/admin/AnnullaSospensioneLettoreServlet" method="POST">
-		      <button type="submit" class="annulla btn-solid theme-danger">Annulla</button>
-		</form>
+       <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+          class="btn btn-solid theme-danger">Annulla</a>
 	</div>  
 </section>
 </div>

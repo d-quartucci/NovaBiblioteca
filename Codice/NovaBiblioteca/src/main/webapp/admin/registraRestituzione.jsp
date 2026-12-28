@@ -17,9 +17,7 @@
 		<p>Restituzione avvenuta con un ritardo di ${giorniRitardo} giorni</p>
 	</c:if>
 	<div class= "Annulla">
-		<form action="${pageContext.request.contextPath}/admin/CercaLettoriServlet" method="POST">
-		    <input type="hidden" name="codiceFiscale" value="${codiceFiscale}">
-		      <button type="submit" class="annulla">Annulla</button>
-		</form>
+        <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+           class="btn btn-solid theme-danger">Annulla</a>
 	</div> 
 </section>

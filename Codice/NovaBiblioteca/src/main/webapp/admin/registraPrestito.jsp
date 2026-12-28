@@ -22,9 +22,7 @@
 		 </fieldset>
 	</form>
 	<div class= "Annulla">
-		<form action="${pageContext.request.contextPath}/admin/AnnullaRegPrestitoServlet" method="POST">
-		      <input type="hidden"name="idCopia"value="${idCopia}">
-		      <button type="submit" class="annulla">Annulla</button>
-		</form>
+       <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+			class="btn btn-solid theme-danger">Annulla</a>
 	</div>
 </section>
