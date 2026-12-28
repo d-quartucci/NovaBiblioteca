@@ -22,7 +22,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
 @WebServlet("/admin/doSospensione")
-public class doSpensioneServlet extends HttpServlet {
+public class doSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
