@@ -36,14 +36,15 @@
 				<button type="submit" class="bottoneModifica btn-solid theme-accent">Modifica</button>
             </form>
 		</c:if>
-		
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/SospendiLettoreServlet" method="POST">
                  <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>
-        </c:if>
+        </c:if>       
+        <!-- fine pulsanti -->
+        
 
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">

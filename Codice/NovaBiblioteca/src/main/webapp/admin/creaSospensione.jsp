@@ -4,7 +4,7 @@
 
 <div class="card mx-auto p-4 shadow w-50">
 <section class="datiLettore">	
-	    <h4>Sospensione ${lettore.codiceFiscale}</h4>
+	    <h4>Sospensione ${codiceFiscale}</h4>
 </section>
 <section class = "RegistrazioneSospensione">
 	<form action="

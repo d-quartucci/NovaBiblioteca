@@ -18,6 +18,8 @@ public class SospendiLettoreServlet extends HttpServlet {
     
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
+		String codiceFiscale = request.getParameter("codiceFiscale");
+        request.setAttribute("codiceFiscale", codiceFiscale);
 		
         request.setAttribute("contenuto", "/admin/creaSospensione.jsp");
         request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
