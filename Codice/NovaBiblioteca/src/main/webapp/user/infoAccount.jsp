@@ -20,7 +20,7 @@
 			<div class="riga">
 				<p><b>Stato sospensione:</b>
 				<c:if test="${not empty sospensione}">
-					sospeso fino al ${sospeso.dataSospensione}.
+					sospeso fino al <b><i>${sospensione.dataFine}</i></b>.
 				</c:if>
 				<c:if test="${empty sospensione}">
 					non sei sospeso.
@@ -38,7 +38,7 @@
 				<p><b>Cognome:</b> ${account.lettoreRegistrato.cognome}</p>
 			</div>
 		</fieldset>
-		</br><p>Questi dati sono visibili solo a te e agli operatori, secondo le norme di sicurezza.</p>
+		<br><p>Questi dati sono visibili solo a te e agli operatori, secondo le norme di sicurezza.</p>
 	</section>
 <jsp:include page="/fragments/footer.jsp"/>
 </body>
