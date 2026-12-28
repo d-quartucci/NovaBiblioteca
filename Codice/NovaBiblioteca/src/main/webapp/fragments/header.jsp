@@ -67,7 +67,7 @@
                     <!-- Lettore -->
                     <c:if test="${sessionScope.ruolo == 'lettore'}">
                         <a class="nav-link"
-                           href="${pageContext.request.contextPath}/user/userInfo">
+                           href="${pageContext.request.contextPath}/user/infoAccount?id=${utente.idAccount}">
                             Account
                         </a>
                         <a class="nav-link"
