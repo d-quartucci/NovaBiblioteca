@@ -59,7 +59,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                         ps.executeUpdate();
                     }
                 }
-                salvaValoriLista(conn, "autore_edizione", "autore", bean.getIsbn(), bean.getAutore());
+                salvaAutori(conn, bean.getIsbn(), bean.getAutore());
                 salvaValoriLista(conn, "categoria_edizione", "categoria", bean.getIsbn(), bean.getCategoria());
                 conn.commit();
             } catch (SQLException ex) {
@@ -71,7 +71,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
         }
     }
     
-    //Serve a inserire la lista di autori e categorie nel database per l'edizione
+    //Serve a inserire la lista di categorie nel database per l'edizione (veniva usato anche per gli autori, ma non segue l'ordine)
     private void salvaValoriLista(Connection conn, String tabella, String colonna,
                                   String isbn, List<?> valori) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + tabella + " WHERE isbn = ?")) {
@@ -87,6 +87,27 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
                 ps.setString(1, isbn);
                 //Non direttamente toString perché potrebbe essere un Enum
                 ps.setString(2, valore instanceof Enum<?> en ? en.name() : valore.toString());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+    
+    //Serve a salvare gli autori in ordine
+    private void salvaAutori(Connection conn, String isbn, List<String> autori) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM autore_edizione WHERE isbn = ?")) {
+            ps.setString(1, isbn);
+            ps.executeUpdate();
+        }
+
+        String query = "INSERT INTO autore_edizione (isbn, autore, posizione) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(query)) {
+            int posizione = 0;
+            for (String autore : autori) {
+                if (autore == null || autore.isBlank()) continue;
+                ps.setString(1, isbn);
+                ps.setString(2, autore);
+                ps.setInt(3, posizione++);
                 ps.addBatch();
             }
             ps.executeBatch();
