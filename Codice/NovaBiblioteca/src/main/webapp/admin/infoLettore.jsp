@@ -22,12 +22,10 @@
         <!-- pulsanti -->
    			<!-- REGISTRA -->
         <c:if test="${not registrato}">
-		<div class="card p-3 text-center h-100">
             <form action="${pageContext.request.contextPath}/admin/registraLettore" method="GET">
                 <input type="hidden" name="codiceFiscale" value="${codiceFiscale}">
                 <button type="submit" class="bottoneRegistra btn-solid theme-success">Registra</button>
             </form>
-        </div>
         </c:if>
             <!-- MODIFICA -->
         <c:if test="${registrato}">
