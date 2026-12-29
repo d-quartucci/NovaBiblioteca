@@ -47,18 +47,15 @@
 
                         <!-- Email -->
                         <div class="mb-3">
-
                             <label for="email" class="form-label">
                                 Email
                             </label>
-
                             <div class="form-control form-adorn form-adorn-end">
                                 <span class="form-adorn-icon" aria-hidden="true">
                                     <i class="bi bi-envelope"></i>
                                 </span>
-
                                 <input
-                                    type="email"
+                                    type="text"
                                     id="email"
                                     name="email"
                                     class="form-ghost"
