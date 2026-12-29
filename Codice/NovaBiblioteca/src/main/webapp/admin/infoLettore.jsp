@@ -46,12 +46,10 @@
 
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
-        <div class="card p-3 text-center h-100">
             <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
-                  <button type="submit" class="bottoneRevoca">Revoca</button>
+                  <button type="submit" class="bottoneRevoca btn-solid btn-styled theme-danger">Revoca</button>
             </form>
-            </div>
         </c:if>
     </section>	
 	<main class="contenitore row g-4 justify-content-center">
