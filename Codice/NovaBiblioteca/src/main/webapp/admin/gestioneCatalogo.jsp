@@ -162,14 +162,25 @@
 	    </div>
 	</section>
 	
-	<section id="aggiuntaEdizione">
-		<a href="${pageContext.request.contextPath}/admin/aggiungiEdizione">Aggiungi edizione</a>
+	<!-- non ho proprio idea di come fare questa parte esteticamente -->
+	<hr>
+	<section id="aggiuntaEdizione" class="container">
+	    <div class="row justify-content-center">
+	        <div class="col-12 md:col-10 lg:col-8 d-flex justify-content-end">
+	            <a class="btn-solid theme-success px-4"
+	               href="${pageContext.request.contextPath}/admin/aggiungiEdizione">
+	                Aggiungi edizione
+					<i class="bi bi-plus-lg me-1"></i>
+	            </a>
+	        </div>
+	    </div>
 	</section>
-
+	<hr>
+	
 	<!-- risultati ricerca -->
 	<section id="risultati" class="container py-4">
     <c:if test="${not empty listaEdizioni}">
-        <h2 class="h4 mb-4">Edizioni trovate</h2> <!-- heading -->
+        <h2 class="h3 mb-4">Edizioni trovate:</h2> <!-- heading -->
         <div class="d-grid gap-3"> <!-- contenitore -->
             <!-- Stampa ogni edizione -->
             <c:forEach var="e" items="${listaEdizioni}"> <!-- inizio for each -->
