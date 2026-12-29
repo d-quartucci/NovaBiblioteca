@@ -62,7 +62,7 @@ public class DoSospensioneServlet extends HttpServlet {
         	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
             return;
         }
-        // "operatore" è il nome con cui DoLoginServlet salva l'utente: <-- ADATTA
+        // "operatore" è il nome con cui DoLoginServlet salva l'utente:
         Object utente = session.getAttribute("utente");
         if (!(utente instanceof AccountOperatore)) {
         	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
@@ -92,7 +92,7 @@ public class DoSospensioneServlet extends HttpServlet {
 
             gestoreSospensione.aggiungiSospensione(sospensione);
 
-            // 7) Successo: ricarico le informazioni del lettore
+            // Successo: ricarico le informazioni del lettore
             response.sendRedirect(request.getContextPath() + "/admin/cercaLettori?codiceFiscale=" + codiceFiscale);
 
         } catch (IllegalArgumentException e) {

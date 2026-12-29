@@ -28,7 +28,9 @@ public class CercaLettoriServlet extends HttpServlet {
 		
         // 1) controllo solo sulla lunghezza, maiuscole/minuscole non contano
         if (codiceFiscale == null || codiceFiscale.trim().length() != 16) {
-        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+        	request.setAttribute("errore", "Il codice fiscale deve avere 16 caratteri.");
+		    request.setAttribute("contenuto", "/admin/registraPrestito.jsp");
+		    request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
             return;
         }
         codiceFiscale = codiceFiscale.trim();

@@ -16,7 +16,7 @@ public class RevocaSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     private static final String PAGINA_INFO_LETTORE = "/admin/cercaLettori";
     
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		
 		String codiceFiscale = request.getParameter("codiceFiscale");
 		
@@ -50,8 +50,8 @@ public class RevocaSospensioneServlet extends HttpServlet {
 	        }
 	}
 
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		doPost(request, response);
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		doGet(request, response);
 	}
 
 }

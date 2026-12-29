@@ -17,8 +17,6 @@
 	</section>
 
 	<section class="azioniLettore d-flex flex-wrap justify-content-center gap-3 mb-4">
-	
-	
         <!-- pulsanti -->
    			<!-- REGISTRA -->
         <c:if test="${not registrato}">
@@ -29,14 +27,14 @@
         </c:if>
             <!-- MODIFICA -->
         <c:if test="${registrato}">
-            <form action="${pageContext.request.contextPath}/admin/modificaLettore" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/modificaLettore" method="GET">
                 <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}">
 				<button type="submit" class="bottoneModifica btn-solid theme-accent">Modifica</button>
             </form>
 		</c:if>
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/sospendiLettore" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/sospendiLettore" method="GET">
                  <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>
@@ -46,7 +44,7 @@
 
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="POST">
+            <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="GET">
               	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
                   <button type="submit" class="bottoneRevoca btn-solid btn-styled theme-danger">Revoca</button>
             </form>
@@ -62,9 +60,9 @@
 	                <p>Nessuna prenotazione presente</p>
 	            </c:if>
 					<c:forEach var="pr" items="${prenotazioni}">
-					     <form action="${pageContext.request.contextPath}/admin/registraPrestito" method="POST">
+					     <form action="${pageContext.request.contextPath}/admin/registraPrestito" method="GET">
 					         <input type="hidden" name="idCopia" value="${pr.copiaPrenotata.idCopia}">
-					         <input type="hidden" name="codifceFiscale" value="${lettore.codiceFiscale}"><!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
+					         <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}"><!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
 					         <button type="submit" class="prenotazione">
 					             <div class="Info">
 					                 <p>Edizione: ${pr.copiaPrenotata.edizione.titolo}</p><br>
@@ -101,10 +99,10 @@
 				        	<br>
 				    	</div>
 				    </c:if>
-				    <c:if test="${!restituito}">
-				       <form action="${pageContext.request.contextPath}/admin/registraRestituzione" method="POST">
+				    <c:if test="${not restituito}">
+				       <form action="${pageContext.request.contextPath}/admin/registraRestituzione" method="GET">
 				            <input type="hidden" name="idCopia" value="${p.copia.idCopia}">
-				            <input type="hidden" name="codifceFiscale" value="${lettore.codiceFiscale}"> <!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
+				            <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}"> <!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
 				           	<button type="submit" class="perestito">
 						          <div class="Info">
 						              <p>Edizione: ${p.copia.edizione.titolo}</p><br>
