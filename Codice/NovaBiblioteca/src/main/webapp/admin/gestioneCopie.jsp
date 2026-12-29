@@ -19,7 +19,7 @@
     <div class="row justify-content-center">
         <div class="col-12 lg:col-10">
 
-            <!-- SCHEDA EDIZIONE -->
+            <!-- CARD DELLA SCHEDA EDIZIONE -->
             <section id="presentazione" class="card shadow-sm mb-4">
 
                 <div class="card-body p-4">
@@ -119,29 +119,51 @@
                         </div>
 
                     </div>
-
                 </div>
+
+               <hr class="mb-4">
+                
+                 <div class="g-3 d-flex justify-content-center m-3">
+                 	<form action="${pageContext.request.contextPath}/admin/gestioneCopie" method="POST">
+					<input type="hidden" name="isbn" value="${edizione.isbn}">
+					<input type="hidden" name="tipo" value="aggiungiCopia">
+					<button type="submit" class="btn-solid theme-success">Aggiungi copia</button>	
+				</form>
+				<!-- NOTA: penso mettere anche qui il tasto di modifica sarebbe comodo ed esteticamente bello -->
+                </div>
+	                
             </section>
 
-            <form action="${pageContext.request.contextPath}/admin/gestioneCopie" method="POST">
-				<input type="hidden" name="isbn" value="${edizione.isbn}">
-				<input type="hidden" name="tipo" value="aggiungiCopia">
-				<button type="submit">Aggiungi copia</button>	
-			</form>
+
 			
-			<div id="listaCopie">
+			<div id="listaCopie" class="m-6">
 				<h2>Lista delle copie attive:</h2>
 				<c:if test="${not empty listaCopie}">
 					 <!-- Stampa ogni copia -->
-		            <c:forEach var="c" items="${listaCopie}">
-		              	<h3>Copia <c:out value="${c.idCopia}"/></h3><p>${c.stato}</p>
-		              	<form action="${pageContext.request.contextPath}/admin/gestioneCopie" method="POST">
-							<input type="hidden" name="idCopia" value="${c.idCopia}">
-							<input type="hidden" name="isbn" value="${edizione.isbn}">
-							<input type="hidden" name="tipo" value="eliminaCopia">
-							<button type="submit">Elimina</button>
-						</form>
-		            </c:forEach>
+					 <c:set var="temi" value="${{'DISPONIBILE':'success', 'RISERVATA':'accent', 'PRESTATA':'info', 'INATTIVA':'danger'}}"/>
+					<c:forEach var="c" items="${listaCopie}">
+					    <c:set var="statoCopia">${c.stato}</c:set>
+					
+					    <div class="card mb-6 mt-4 shadow-sm">
+					        <h3 class="card-header d-flex flex-row justify-content-between align-items-center">
+							    <span>Copia <c:out value="${c.idCopia}"/> - <c:out value="${edizione.titolo}"/></span>
+							    <span class="badge badge-outline rounded-pill theme-${temi[statoCopia]} ms-3">${statoCopia}</span>
+							</h3>
+
+					        <div class="card-body d-flex justify-content-center align-items-center py-4">
+					            <form action="${pageContext.request.contextPath}/admin/gestioneCopie" method="POST">
+					                <input type="hidden" name="idCopia" value="${c.idCopia}">
+					                <input type="hidden" name="isbn" value="${edizione.isbn}">
+					                <input type="hidden" name="tipo" value="eliminaCopia">
+					                <button type="submit" class="btn-outline theme-danger">
+							            <i class="bi bi-trash3 me-1"></i>
+							            Elimina copia
+							        </button>
+					            </form>
+					            <!-- qui si potrebbe mettere un altro tasto per prestare le copie per un cliente non registrato che viene in biblioteca -->
+					        </div>
+					    </div>
+					</c:forEach>
 				</c:if>
 				<c:if test="${empty listaCopie}">
 					<p> Non esistono copie attive per questa edizione</p>
