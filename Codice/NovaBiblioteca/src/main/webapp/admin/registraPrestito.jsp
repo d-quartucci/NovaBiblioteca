@@ -7,14 +7,14 @@
 		 <fieldset>
 			  <c:if test="${empty codiceFiscale}">				
 				    <label for="codiceFiscale">Codice Fiscale:</label>
-				    <input type="text" id="codiceFiscale" name="codiceFiscale" required> <!-- Lettore non registrato quindi non ha una prenotazione -->
+				    <input type="text" id="codiceFiscale" name="codiceFiscale" required pattern="[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$"> <!-- Lettore non registrato quindi non ha una prenotazione -->
 			  </c:if>
 			  <c:if test="${not empty codiceFiscale}">
 				    <label for="codiceFiscale">Codice Fiscale:</label>	
 				    <input type="text" id="codiceFiscale" value="${codiceFiscale}" readonly><!-- Lettore registrato quindi ha una prenotazione -->
 				    <input type="hidden" name="codiceFiscale" value="${codiceFiscale}">				
 			  </c:if>
-			  <label for="idCopai">ID Copia:</label>
+			  <label for="idCopia">ID Copia:</label>
 			  <input type="text" id="idCopia" name="idCopia" value="${idCopia}" readonly><br><br>
 			  <section class="dataFine">
 				<div class="form-field mb-4">
@@ -42,6 +42,9 @@
 		</c:if>
 	</div>
 </section>
-<c:if test="${not empty errore}">
-    <p class="erroreRicerca">${errore}</p>
-</c:if>
+
+<section id="log">
+	<c:if test="${not empty log}">
+		<p>${log}</p>
+	</c:if>
+</section>	

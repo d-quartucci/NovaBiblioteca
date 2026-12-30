@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
-
+//Funziona sia per prestito di copia disponibile che per prestito di copia riservata
 @WebServlet("/admin/registraPrestito")
 public class RegistraPrestitoServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
@@ -32,45 +32,57 @@ public class RegistraPrestitoServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String codiceFiscale = request.getParameter("codiceFiscale");
 	    String copia = request.getParameter("idCopia");
+	    if(codiceFiscale == null) {
+	    	codiceFiscale = "";
+	    }
 	    request.setAttribute("codiceFiscale", codiceFiscale);
 	    request.setAttribute("idCopia", copia);
-
-	    request.setAttribute("contenuto", "/admin/registraPrestito.jsp");
-	    request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
-
+	    mostraPagina(request, response);
 	}
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		
-		String codiceFiscale = request.getParameter("codiceFiscale");
+		// L'operatore che sta creando la sospensione (id_operatore nel DB)
+        HttpSession session = request.getSession(false);
+        if (session == null || !(session.getAttribute("utente") instanceof AccountOperatore)) {
+            response.sendRedirect(request.getContextPath() + "/common/login");
+            return;
+        }
+        // "operatore" è il nome con cui DoLoginServlet salva l'utente
+        Object utente = session.getAttribute("utente");
+        AccountOperatore operatore = (AccountOperatore) utente;
+        
         String id = request.getParameter("idCopia");
         String data = request.getParameter("dataFine");
+        String codiceFiscale = request.getParameter("codiceFiscale");
         request.setAttribute("codiceFiscale", codiceFiscale);
         request.setAttribute("idCopia", id);
-        request.setAttribute("dataFine", data);
+        request.setAttribute("dataFine", data);  
         
 	    if (codiceFiscale == null || codiceFiscale.isBlank()) {
-	    	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+	    	request.setAttribute("log", "Errore: il codice fiscale non può essere vuoto.");
+        	mostraPagina(request, response);
 	        return;
 	    }
 	    codiceFiscale = codiceFiscale.trim();
 
 	    int idCopia;
-
 	    try {
 	        idCopia = Integer.parseInt(id);
-	    } catch (NumberFormatException e) {
-	        request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+	    } catch (NumberFormatException ex) {
+	    	request.setAttribute("log", "Errore: L'id della copia non è valido.");
+	    	mostraPagina(request, response);
 	        return;
 	    }
 
 	    if (idCopia <= 0) {
-	        request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+	    	request.setAttribute("log", "Errore: L'id della copia non è valido.");
+	    	mostraPagina(request, response);
 	        return;
 	    }
         
 	    if (data == null || data.isBlank()) {
-	        request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+	    	request.setAttribute("log", "Errore: Inserisci una data.");
+	    	mostraPagina(request, response);
 	        return;
 	    }
 		
@@ -78,35 +90,20 @@ public class RegistraPrestitoServlet extends HttpServlet {
         try {
             dataFine = LocalDate.parse(data.trim(), FORMATO_DATA);
         } catch (DateTimeParseException e) {
-        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+        	request.setAttribute("log", "Errore: Inserisci una data di restituzione valida.");
+        	mostraPagina(request, response);
             return;
         }
         
 		if (!dataFine.isAfter(LocalDate.now())) {
-			request.setAttribute("errore", "La data di restituzione deve essere successiva a oggi.");
-		    request.setAttribute("contenuto", "/admin/registraPrestito.jsp");
-		    request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
+			request.setAttribute("log", "Errore: La data di restituzione deve essere successiva a oggi.");
+			mostraPagina(request, response);
 			return;
 		}
         
-        // L'operatore che sta creando la sospensione (id_operatore nel DB)
-        HttpSession session = request.getSession(false);
-        if (session == null) {
-        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
-            return;
-        }
         
-        // "operatore" è il nome con cui DoLoginServlet salva l'utente
-        Object utente = session.getAttribute("utente");
-        if (!(utente instanceof AccountOperatore)) {
-        	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
-            return;
-        }
-		
-        AccountOperatore operatore = (AccountOperatore) utente;
-        
-        try {
 
+        try {
         	GestoreAccount gestoreAccount = new GestoreAccount();
         	GestoreSospensione gestoreSospensione = new GestoreSospensione();
         	GestorePrestito gestorePrestito = new GestorePrestito();
@@ -115,9 +112,8 @@ public class RegistraPrestitoServlet extends HttpServlet {
         	Prestito prestito = new Prestito();
         			
             if(gestoreSospensione.verificaSospensione(codiceFiscale)) {
-            	request.setAttribute("errore", "il lettore è temporaneamente sospeso!");
-    		    request.setAttribute("contenuto", "/admin/registraPrestito.jsp");
-    		    request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
+            	request.setAttribute("log", "Errore: Il lettore è temporaneamente sospeso!");
+            	mostraPagina(request, response);
     			return;
             }
             
@@ -138,14 +134,22 @@ public class RegistraPrestitoServlet extends HttpServlet {
             prestito.setDataScadenza(Date.valueOf(dataFine));
         	
             gestorePrestito.aggiungiPrestito(prestito);
-            
-            response.sendRedirect(request.getContextPath() + "/admin/cercaLettori?codiceFiscale=" + codiceFiscale);
+            request.getSession().setAttribute("logSession", "Prestito aggiunto con successo.");
+            response.sendRedirect(request.getContextPath() + "/admin/gestionePrestiti");
         	
-        }catch (IllegalArgumentException e) {
+        }catch (IllegalArgumentException | IllegalStateException ex) {
+        	request.setAttribute("log", "Errore: " + ex.getMessage());
+        	mostraPagina(request, response);
+        } catch (SQLException ex) {
+        	request.setAttribute("error", ex);
         	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
-        } catch (SQLException e) {
-            getServletContext().log("Errore nella creazione della sospensione", e);
-            request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+            return;
         } 
 	}
+	
+	//mostraPagina viene utilizzato quando l'errore può essere risolto semplicemente cambiando quello che c'è nei form
+	private void mostraPagina(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.setAttribute("contenuto", "/admin/registraPrestito.jsp");
+        request.getRequestDispatcher("/admin/dashboard.jsp").forward(request, response);
+    }
 }

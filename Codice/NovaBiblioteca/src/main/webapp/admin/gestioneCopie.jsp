@@ -129,6 +129,10 @@
 					<input type="hidden" name="tipo" value="aggiungiCopia">
 					<button type="submit" class="btn-solid theme-success">Aggiungi copia</button>	
 				</form>
+				<a class="btn-solid theme-primary"
+                               href="${pageContext.request.contextPath}/admin/modificaEdizione?isbn=${edizione.isbn}">
+                                Modifica
+                            </a>
 				<!-- NOTA: penso mettere anche qui il tasto di modifica sarebbe comodo ed esteticamente bello -->
                 </div>
 	                
@@ -160,7 +164,14 @@
 							            Elimina copia
 							        </button>
 					            </form>
-					            <!-- qui si potrebbe mettere un altro tasto per prestare le copie per un cliente non registrato che viene in biblioteca -->
+					            <c:if test="${c.stato == 'DISPONIBILE'}">
+					            	<form action="${pageContext.request.contextPath}/admin/registraPrestito" method="GET">
+						                <input type="hidden" name="idCopia" value="${c.idCopia}">
+						                <button type="submit" class="btn-outline theme-accent">
+								            Presta copia
+								        </button>
+					           		</form> 
+							    </c:if>  
 					        </div>
 					    </div>
 					</c:forEach>
