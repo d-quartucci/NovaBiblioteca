@@ -16,9 +16,7 @@
 </head>
 
 <body>
-
 <jsp:include page="/fragments/header.jsp"/>
-
 <main class="container py-5">
 
     <div class="row justify-content-center">

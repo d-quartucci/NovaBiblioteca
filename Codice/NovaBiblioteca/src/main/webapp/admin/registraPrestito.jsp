@@ -2,12 +2,26 @@
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 	
+	
+
+<section id="log">
+<c:if test="${not empty log}">
+	<div class="card mx-auto p-4 shadow">
+		<p>${log}</p>
+	</div>	
+</c:if>
+</section>	
+	
 <section id="sezioneRegister">
+<div class="card mx-auto p-4 shadow">
 	<form action="${pageContext.request.contextPath}/admin/registraPrestito" method="POST">
 		 <fieldset>
-			  <c:if test="${empty codiceFiscale}">				
-				    <label for="codiceFiscale">Codice Fiscale:</label>
-				    <input type="text" id="codiceFiscale" name="codiceFiscale" required pattern="[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$"> <!-- Lettore non registrato quindi non ha una prenotazione -->
+			  <c:if test="${empty codiceFiscale}">		
+				  <label class="form-label" for="codiceFiscale">
+				  	<i class="bi bi-person"></i>
+				  	Codice Fiscale
+				  </label>
+				  <input type="text" class="form-control" placeholder="Codice Fiscale" id="codiceFiscale" name="codiceFiscale" required pattern="[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$"> <!-- Lettore non registrato quindi non ha una prenotazione -->
 			  </c:if>
 			  <c:if test="${not empty codiceFiscale}">
 				    <label for="codiceFiscale">Codice Fiscale:</label>	
@@ -41,10 +55,5 @@
 				class="btn btn-solid theme-danger">Annulla</a>
 		</c:if>
 	</div>
+</div>
 </section>
-
-<section id="log">
-	<c:if test="${not empty log}">
-		<p>${log}</p>
-	</c:if>
-</section>	
