@@ -54,7 +54,8 @@
                                    name="idCopia"
                                    value="${idCopia}"
                                    placeholder="ID Copia"
-                                   readonly>
+                                   readonly
+								   required>
                         </div>
                     </div>
 
