@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -88,5 +89,29 @@ public class GestoreRestituzione {
         }
         // 5. Restituisco le restituzioni trovate
         return restituzioni;
+    }
+    
+    public Set<Restituzione> ricercaTutteRestituzioni(Date data)throws SQLException {
+
+        ArrayList<Restituzione> lista;
+
+        if (data == null) {
+            lista = restituzioneDAO.doRetrieveAll();
+        } else {
+            lista = restituzioneDAO.doRetrieveByData(new java.sql.Date(data.getTime()));
+        }
+
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+
+        for (Restituzione r : lista) {
+
+            String isbn = r.getPrestito().getCopia().getEdizione().getIsbn();
+
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+
+            r.getPrestito().getCopia().setEdizione(edizione);
+        }
+
+        return new LinkedHashSet<>(lista);
     }
 }

@@ -1,12 +1,16 @@
 package novabiblioteca.service;
 
 import novabiblioteca.dao.SospensioneDAO;
+import novabiblioteca.model.Edizione;
 import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
+import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Sospensione;
 import novabiblioteca.model.StatoSospensione;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.naming.Context;
@@ -34,6 +38,19 @@ public class GestoreSospensione {
     
     public Sospensione ricercaSospensioneAttiva(String codiceFiscale) throws SQLException{
     	return sospensioneDAO.doRetrieveAttivaByCodiceFiscale(codiceFiscale);
+    }
+    
+    public Set<Sospensione> ricercaTutteSospensioni(Date data)throws SQLException {
+
+        ArrayList<Sospensione> lista;
+
+        if (data == null) {
+            lista = sospensioneDAO.doRetrieveAll();
+        } else {
+            lista = sospensioneDAO.doRetrieveByData(new java.sql.Date(data.getTime()));
+        }
+
+        return new LinkedHashSet<>(lista);
     }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {

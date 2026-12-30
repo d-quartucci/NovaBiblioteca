@@ -9,6 +9,7 @@ import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import novabiblioteca.model.StatoCopia;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -89,6 +90,26 @@ public class RestituzioneDAO implements GenericDAO<Restituzione, Integer> {
              PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY r.data_restituzione DESC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapResultSetToBean(rs));
+        }
+        return lista;
+    }
+    
+    public synchronized ArrayList<Restituzione> doRetrieveByData(Date data) throws SQLException {
+
+        ArrayList<Restituzione> lista = new ArrayList<>();
+
+        String query = QUERY_JOIN + " WHERE r.data_restituzione = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setDate(1, data);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapResultSetToBean(rs));
+                }
+            }
         }
         return lista;
     }

@@ -6,6 +6,7 @@ import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.StatoCopia;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -66,7 +67,7 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
     public synchronized ArrayList<Prenotazione> doRetrieveAll() throws SQLException {
         ArrayList<Prenotazione> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
-             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio DESC");
+             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio ASC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapResultSetToBean(rs));
         }
@@ -84,6 +85,26 @@ public class PrenotazioneDAO implements GenericDAO<Prenotazione, Integer> {
         return null;
     }
 
+    public synchronized ArrayList<Prenotazione> doRetrieveByData(Date data) throws SQLException {
+
+        ArrayList<Prenotazione> lista = new ArrayList<>();
+
+        String query = QUERY_JOIN + " WHERE p.data_inizio = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setDate(1, data);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapResultSetToBean(rs));
+                }
+            }
+        }
+        return lista;
+    }
+    
     public synchronized ArrayList<Prenotazione> doRetrieveAttiveByCodiceFiscale(String codiceFiscale) throws SQLException {
         String query = QUERY_JOIN + " WHERE l.codice_fiscale = ? AND p.data_fine >= CURRENT_DATE ORDER BY p.data_inizio";
         ArrayList<Prenotazione> lista = new ArrayList<>();

@@ -80,6 +80,31 @@ public class GestorePrenotazione {
         prenotazioneDAO.doSaveOrUpdate(prenotazione); 
     }
 
+    public Set<Prenotazione> ricercaTuttePrenotazioni(Date data)throws SQLException {
+
+        ArrayList<Prenotazione> lista;
+
+        if (data == null) {
+            lista = prenotazioneDAO.doRetrieveAll();
+        } else {
+            lista = prenotazioneDAO.doRetrieveByData(new java.sql.Date(data.getTime()));
+        }
+
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+
+        for (Prenotazione p : lista) {
+
+            String isbn = p.getCopiaPrenotata()
+                    .getEdizione().getIsbn();
+
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+
+            p.getCopiaPrenotata().setEdizione(edizione);
+        }
+
+        return new LinkedHashSet<>(lista);
+    }
+    
     public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore)throws SQLException, IllegalArgumentException {
 
         if (lettore == null)

@@ -1,6 +1,5 @@
 package novabiblioteca.service;
 
-
 import novabiblioteca.dao.PrestitoDAO;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Edizione;
@@ -98,6 +97,30 @@ public class GestorePrestito {
             p.getCopia().setEdizione(edizione);
         }
         // 4. Restituisco i prestiti
+        return new LinkedHashSet<>(lista);
+    }
+    
+    public Set<Prestito> ricercaTuttePrestiti(Date data)throws SQLException {
+
+        ArrayList<Prestito> lista;
+
+        if (data == null) {
+            lista = prestitoDAO.doRetrieveAll();
+        } else {
+            lista = prestitoDAO.doRetrieveByData(new java.sql.Date(data.getTime()));
+        }
+
+        GestoreEdizione gestoreEdizione = new GestoreEdizione();
+
+        for (Prestito p : lista) {
+
+            String isbn = p.getCopia().getEdizione().getIsbn();
+
+            Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
+
+            p.getCopia().setEdizione(edizione);
+        }
+
         return new LinkedHashSet<>(lista);
     }
     

@@ -9,6 +9,7 @@ import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import novabiblioteca.model.StatoCopia;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -86,13 +87,33 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     public synchronized ArrayList<Prestito> doRetrieveAll() throws SQLException {
         ArrayList<Prestito> lista = new ArrayList<>();
         try (Connection conn = ds.getConnection();
-             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio DESC");
+             PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " ORDER BY p.data_inizio ASC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapResultSetToBean(rs));
         }
         return lista;
     }
 
+    public synchronized ArrayList<Prestito> doRetrieveByData(Date data) throws SQLException {
+
+        ArrayList<Prestito> lista = new ArrayList<>();
+
+        String query = QUERY_JOIN + " WHERE p.data_inizio = ?";
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            ps.setDate(1, data);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapResultSetToBean(rs));
+                }
+            }
+        }
+        return lista;
+    }
+    
     @Override
     public synchronized Prestito doRetrieveByKey(Integer key) throws SQLException {
         try (Connection conn = ds.getConnection(); PreparedStatement ps = conn.prepareStatement(QUERY_JOIN + " WHERE p.id_prestito = ?")) {
