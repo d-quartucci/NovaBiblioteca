@@ -4,13 +4,33 @@
 
 	<section class= "contenitore" id="filtri">
 		<h1 >Prestiti</h1> <!-- heading -->
-    		<form id= "formFiltriAdmin"name= "formFiltriAdmin" action="${pageContext.request.contextPath}/admin/gestionePrestiti" method="POST">
-    			<label for = "dataFrom">Prestito avvenuto il:</label>
-    			<input type= "date" id= "data" name = "data" value="${defaultIn}">
-    			
-    			<button type="submit" class= "bottoneFiltro">Filtra</button>
-    		</form>
+    		<form id="formFiltriAdmin" name="formFiltriAdmin"
+			      class="d-flex flex-wrap align-items-center gap-2"
+			      action="${pageContext.request.contextPath}/admin/gestionePrestiti" method="POST">
+			
+			    <span id="dataLabel">Prestito avvenuto il:</span>
+			    <input type="hidden" id="data" name="data" value="${defaultIn}">
+			
+			    <button type="button" class="btn-solid theme-primary justify-content-start"
+			            id="datepickerData" aria-labelledby="dataLabel dataValue"
+			            data-bs-toggle="datepicker" data-bs-locale="it-IT"
+			            data-bs-selected-dates='[<c:if test="${not empty defaultIn}">"${defaultIn}"</c:if>]'>
+			        <i class="bi bi-calendar-week" aria-hidden="true"></i>
+			        <span id="dataValue" data-bs-datepicker-display>Scegli una data…</span>
+			    </button>
+			
+			    <button type="submit" class="btn-solid theme-primary">Filtra</button>
+			</form>
+			
+			<script>
+			    document.getElementById('datepickerData')
+			        .addEventListener('change.bs.datepicker', e => {
+			            document.getElementById('data').value = e.dates[0] ?? '';
+			        });
+			</script>
     </section>
+    
+    
 		<!-- risultati ricerca -->
 	<section id="risultati" class="container py-4">
     <c:if test="${not empty listaPrestiti}">
