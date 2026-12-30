@@ -64,7 +64,7 @@
 					         <input type="hidden" name="idCopia" value="${pr.copiaPrenotata.idCopia}">
 					         <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}"><!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
 					         <button type="submit" class="prenotazione">
-					             <div class="Info">
+					             <div class="Info btn-solid btn-styled theme-primary mt-5 mb-5">
 					                 <p>Edizione: ${pr.copiaPrenotata.edizione.titolo}</p><br>
 					                 <p>Dal ${pr.dataInizio} Al ${pr.dataFine}</p>
 					                 <br>
