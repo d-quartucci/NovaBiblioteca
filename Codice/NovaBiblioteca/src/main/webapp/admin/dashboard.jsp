@@ -14,7 +14,9 @@
 	<div id="admin-layout">
 	
 	<!-- sidebar -->
-    <nav id="admin-sidebar" class="card p-3 shadow">
+    <nav id="${empty contenuto ? 'admin-contenuto' : 'admin-sidebar'}" 
+    	class="card p-3 shadow"
+    >
         <div id="admin-menu" class="d-grid gap-3">
             <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneAccount">Gestione Lettori</a>
             <a class="btn-solid theme-primary" href="${pageContext.request.contextPath}/admin/gestioneCatalogo">Gestione Catalogo</a>
@@ -26,11 +28,12 @@
     </nav>
 
     <!-- CONTENUTO DINAMICO -->
-     <main id="admin-contenuto">
-        <c:if test="${not empty contenuto}">
+	<c:if test="${not empty contenuto}">
+       	<main id="admin-contenuto">
             <jsp:include page="${contenuto}"/>
-        </c:if>
-    </main>
+        </main>	
+	</c:if>
+
 </div>
 <jsp:include page="/fragments/footer.jsp"/>
 </body>
