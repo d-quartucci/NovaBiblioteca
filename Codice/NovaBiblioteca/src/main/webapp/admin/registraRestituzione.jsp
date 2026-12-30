@@ -2,22 +2,36 @@
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 	
-<section id="sezioneRegister">
-	<form action="${pageContext.request.contextPath}/admin/DoRegistraRestituzioneServlet" method="POST">
-		 <fieldset>
-			  <label for="idCopai">ID Copia:</label>
-			  <input type="text" id="idCopia" name="idCopia" value="${idCopia}" readonly><br><br>
-			  <button type="submit" class="conferma">Conferma</button>
-		 </fieldset>
-	</form>
+<h1>Registrazione restituzione per il prestito con ID <c:out value="${prestito.idPrestito}"/></h1>
+
+<section id="informazioniPrestito">
 	<c:if test="${giorniRitardo <= 0}"> 
-		<p>Restituzione avvenuta nei tempi stabiliti</p>
+		<h3>Restituzione avvenuta nei tempi stabiliti</h3>
 	</c:if>
 	<c:if test="${giorniRitardo > 0}"> 
-		<p>Restituzione avvenuta con un ritardo di ${giorniRitardo} giorni</p>
+		<h3>Restituzione avvenuta con un ritardo di ${giorniRitardo} giorni</h3>
 	</c:if>
+	
+	<p>Preso in prestito da: ${prestito.lettore.codiceFiscale}</p>
+	<p>Effettuato in data: ${prestito.dataInizio}</p>
+	<p>Scade in data: ${prestito.dataScadenza}</p>
+	<p>Per la copia con ID: ${prestito.copia.idCopia}</p>
+	<p>Dell'edizione: ${prestito.copia.edizione.titolo}</p>
+</section>
+
+<section id="sezioneRegister">
+	<form action="${pageContext.request.contextPath}/admin/registraRestituzione" method="POST">
+		 <fieldset>
+		 	<input type="hidden" name="idPrestito" value="${prestito.idPrestito}">
+			<button type="submit" class="conferma">Conferma</button>
+		 </fieldset>
+	</form>
 	<div class= "Annulla">
-        <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+        <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
            class="btn btn-solid theme-danger">Annulla</a>
 	</div> 
+</section>
+
+<section id="log">
+	${log}
 </section>

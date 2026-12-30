@@ -103,7 +103,7 @@
 
                     <c:choose>
                         <c:when test="${not empty codiceFiscale}">
-                            <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+                            <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
                                class="btn btn-solid theme-danger">
                                 <i class="bi bi-x-lg"></i>
                                 Annulla

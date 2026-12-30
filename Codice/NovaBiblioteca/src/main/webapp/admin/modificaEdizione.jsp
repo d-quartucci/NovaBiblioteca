@@ -87,7 +87,7 @@
                         <i class="bi bi-check-lg"></i> Salva modifiche
                     </button>
 
-                    <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+                    <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
                        class="btn btn-solid theme-danger">
                         Annulla
                     </a>

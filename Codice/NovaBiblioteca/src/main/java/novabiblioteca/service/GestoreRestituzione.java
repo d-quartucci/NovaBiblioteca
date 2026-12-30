@@ -5,6 +5,7 @@ import novabiblioteca.model.Edizione;
 import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -46,13 +47,13 @@ public class GestoreRestituzione {
         restituzioneDAO.doSaveOrUpdate(nuovaRestituzione);
     }
 
-    public int calcolaRitardo(Date dataScadenza, Date dataCorrente) throws IllegalArgumentException {
-        if (dataScadenza == null || dataCorrente == null) {
+    public int calcolaRitardo(Date dataScadenza, Date dataRestituzione) throws IllegalArgumentException {
+        if (dataScadenza == null || dataRestituzione == null) {
             throw new IllegalArgumentException("Le date sono obbligatorie.");
         }
         ZoneId zona = ZoneId.systemDefault();
-        LocalDate scadenza = java.time.Instant.ofEpochMilli(dataScadenza.getTime()).atZone(zona).toLocalDate();
-        LocalDate restituzione = java.time.Instant.ofEpochMilli(dataCorrente.getTime()).atZone(zona).toLocalDate();
+        LocalDate scadenza = Instant.ofEpochMilli(dataScadenza.getTime()).atZone(zona).toLocalDate();
+        LocalDate restituzione = Instant.ofEpochMilli(dataRestituzione.getTime()).atZone(zona).toLocalDate();
         return (int) Math.max(0, ChronoUnit.DAYS.between(scadenza, restituzione));
     }
 

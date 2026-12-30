@@ -49,7 +49,7 @@
 			</div>
 			<div class="riga">
 				<button type="submit" id="submit">Registra</button>
-				<a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}">Annulla</a>
+				<a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}">Annulla</a>
 			</div>
 		</form>
 		<section id="log">

@@ -150,7 +150,7 @@
 					
 					    <div class="card mb-6 mt-4 shadow-sm">
 					        <h3 class="card-header d-flex flex-row justify-content-between align-items-center">
-							    <span>Copia <c:out value="${c.idCopia}"/> - <c:out value="${edizione.titolo}"/></span>
+							    <span>Copia ID<c:out value="${c.idCopia}"/> - <c:out value="${edizione.titolo}"/></span>
 							    <span class="badge badge-outline rounded-pill theme-${temi[statoCopia]} ms-3">${statoCopia}</span>
 							</h3>
 

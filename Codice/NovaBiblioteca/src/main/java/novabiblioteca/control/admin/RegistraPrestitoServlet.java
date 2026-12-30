@@ -141,7 +141,7 @@ public class RegistraPrestitoServlet extends HttpServlet {
         	request.setAttribute("log", "Errore: " + ex.getMessage());
         	mostraPagina(request, response);
         } catch (SQLException ex) {
-        	request.setAttribute("error", ex);
+        	request.setAttribute("errorMessage", ex);
         	request.getRequestDispatcher("/common/error.jsp").forward(request, response);
             return;
         } 

@@ -33,7 +33,7 @@
 
 	</form>
 	<div class= "AnnullaSospensione">
-       <a href="${pageContext.request.contextPath}/admin/cercaLettori?CFLettore=${codiceFiscale}"
+       <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
           class="btn btn-solid theme-danger">Annulla</a>
 	</div>  
 </section>

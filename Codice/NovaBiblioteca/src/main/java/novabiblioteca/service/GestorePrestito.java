@@ -86,7 +86,7 @@ public class GestorePrestito {
 
     public Set<Prestito> ricercaPrestiti(String codiceFiscale) throws SQLException {
         // 1. Recupero i prestiti del lettore
-        ArrayList<Prestito> lista =prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
+        ArrayList<Prestito> lista = prestitoDAO.doRetrieveByCodiceFiscale(codiceFiscale);
 
         // 2. Creo il gestore delle edizioni
         GestoreEdizione gestoreEdizione = new GestoreEdizione();
@@ -99,5 +99,14 @@ public class GestorePrestito {
         }
         // 4. Restituisco i prestiti
         return new LinkedHashSet<>(lista);
+    }
+    
+    public Prestito getPrestitoById(int idPrestito) throws SQLException{
+    	Prestito p = prestitoDAO.doRetrieveByKey(idPrestito);
+        if (p != null) {
+            String isbn = p.getCopia().getEdizione().getIsbn();
+            p.getCopia().setEdizione(new GestoreEdizione().getEdizioneById(isbn));
+        }
+        return p;
     }
 }

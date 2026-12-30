@@ -35,7 +35,7 @@
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/sospendiLettore" method="GET">
-                 <input type="hidden"  name="codiceFiscale" value="${lettore.codiceFiscale}">
+                 <input type="hidden"  name="codiceFiscale" value="${codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>
         </c:if>       
@@ -45,7 +45,7 @@
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="GET">
-              	  <input type="hidden" name="codiceFiscale"  value="${lettore.codiceFiscale}">
+              	  <input type="hidden" name="codiceFiscale"  value="${codiceFiscale}">
                   <button type="submit" class="bottoneRevoca btn-solid btn-styled theme-danger">Revoca</button>
             </form>
         </c:if>
@@ -103,6 +103,7 @@
 				       <form action="${pageContext.request.contextPath}/admin/registraRestituzione" method="GET">
 				            <input type="hidden" name="idCopia" value="${p.copia.idCopia}">
 				            <input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}"> <!-- Passo CF per poter stampare di nuovo le informazioni in caso di annullamento -->
+				           	<input type="hidden" name="idPrestito" value="${p.idPrestito}">
 				           	<button type="submit" class="perestito">
 						          <div class="Info">
 						              <p>Edizione: ${p.copia.edizione.titolo}</p><br>
@@ -128,7 +129,7 @@
                 <div class="card info mt-4">
                 	<p>Edizione: ${r.prestito.copia.edizione.titolo}</p><br>
                 	<p>Restituito il ${r.dataRestituzione}</p><br>
-                	<p>Ritardo di ${r.giorniRitardoRestituzione}</p>
+                	<p>Ritardo di ${r.giorniRitardoRestituzione} giorni.</p>
                 </div>
             </c:forEach>
             </div>
@@ -143,7 +144,8 @@
             <c:forEach var="s" items="${sospensioni}">
                 <div class="info card mt-6">
                 	<p>Dal ${s.dataInizio} Al ${s.dataFine}</p>
-                	<p>Motivazione: ${s.motivazione}</p><br>
+                	<p>Motivazione: ${s.motivazione}</p>
+                	<p>Stato: ${s.statoSospensione}</p><br>
                 </div>
             </c:forEach>
             </div>
