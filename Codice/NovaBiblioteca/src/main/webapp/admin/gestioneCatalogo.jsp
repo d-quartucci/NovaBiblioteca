@@ -25,7 +25,7 @@
 	                <div class="card-body p-4">
 	
 	                    <form name="formFiltri"
-	                          action="${pageContext.request.contextPath}/admin/GestioneCatalogo"
+	                          action="${pageContext.request.contextPath}/admin/gestioneCatalogo"
 	                          method="GET"
 	                          class="row g-3">
 	
@@ -211,7 +211,7 @@
                         
                         <!-- Azioni sull'edizione -->
                         <div class="d-flex justify-content-end gap-2 mt-3">
-                            <a class="btn-outline theme-primary"
+                            <a class="btn-solid theme-primary"
                                href="${pageContext.request.contextPath}/admin/gestioneCopie?isbn=${e.isbn}">
                                 Copie
                             </a>
