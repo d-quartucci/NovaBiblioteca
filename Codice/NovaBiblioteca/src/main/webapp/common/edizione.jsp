@@ -184,12 +184,8 @@
             <c:if test="${empty sessionScope.utente}">
 
                 <section id="prenotazione" class="alert alert-info mt-4">
-
-                    <h2 class="h5 alert-heading">
-                        Vuoi prenotare questa edizione?
-                    </h2>
-
                     <p class="mb-0">
+                    <b>Vuoi prenotare questa edizione?</b>
                         <a class="alert-link"
                            href="${pageContext.request.contextPath}/login">
                             Accedi
