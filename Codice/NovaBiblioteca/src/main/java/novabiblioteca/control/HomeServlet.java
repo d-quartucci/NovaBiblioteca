@@ -9,7 +9,13 @@ import jakarta.servlet.http.HttpSession;
 import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
 import novabiblioteca.model.AccountOperatore;
+import novabiblioteca.model.CategoriaEdizione;
+import novabiblioteca.model.Edizione;
+import novabiblioteca.service.GestoreEdizione;
+
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Set;
 
 @WebServlet("/home")
 public class HomeServlet extends HttpServlet {
@@ -31,6 +37,19 @@ public class HomeServlet extends HttpServlet {
 				request.setAttribute("ruolo", "operatore");
 			}
 		}
+		
+		GestoreEdizione gestoreEdizione = new GestoreEdizione();
+		try {
+			Set<Edizione> nuoviArrivi = gestoreEdizione.getNuoviArrivi();
+			request.setAttribute("nuoviArrivi", nuoviArrivi);
+			Set<Edizione> listaRandom = gestoreEdizione.getRandom();
+			request.setAttribute("listaRandom", listaRandom);
+		} catch (SQLException ex) {
+			request.setAttribute("errorMessage", "Errore durante il caricamento della home! Riprova più tardi.");
+			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+		}	
+		
+		request.setAttribute("listaCategorie", CategoriaEdizione.values());
 
 		request.getRequestDispatcher("/common/home.jsp").forward(request, response);
 	}

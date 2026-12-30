@@ -72,4 +72,14 @@ public class GestoreEdizione {
     	ArrayList<Edizione> lista = edizioneDAO.doRetrieveByFilters(titolo, ISBN, editore, autore, categoriaEnum, linguaEnum, "true".equals(soloDisponibili));
         return new LinkedHashSet<>(lista);
     }
+    
+    public Set<Edizione> getNuoviArrivi() throws SQLException{
+    	ArrayList<Edizione> lista = edizioneDAO.doRetrieveRecenti();
+        return new LinkedHashSet<>(lista);
+    }
+    
+    public Set<Edizione> getRandom() throws SQLException{
+    	ArrayList<Edizione> lista = edizioneDAO.doRetrieveRandom();
+        return new LinkedHashSet<>(lista);
+    }
 }

@@ -257,6 +257,38 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
             return ps.executeUpdate() > 0;
         }
     }
+    
+    public synchronized ArrayList<Edizione> doRetrieveRecenti() throws SQLException {
+    	String query = "SELECT * FROM edizione ORDER BY data_pubblicazione DESC LIMIT 5";
+    	ArrayList<Edizione> lista = new ArrayList<>();
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query.toString())) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Edizione edizione = mapResultSetToBean(rs);
+                    caricaAutoriCategorie(conn, edizione);
+                    lista.add(edizione);
+                }
+            }
+        }
+        return lista;
+    }
+    
+    public synchronized ArrayList<Edizione> doRetrieveRandom() throws SQLException {
+    	String query = "SELECT * FROM edizione ORDER BY RAND() LIMIT 5";
+    	ArrayList<Edizione> lista = new ArrayList<>();
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query.toString())) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Edizione edizione = mapResultSetToBean(rs);
+                    caricaAutoriCategorie(conn, edizione);
+                    lista.add(edizione);
+                }
+            }
+        }
+        return lista;
+    }
 
     @Override
     public Edizione mapResultSetToBean(ResultSet rs) throws SQLException {
