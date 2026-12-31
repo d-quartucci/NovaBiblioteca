@@ -46,7 +46,14 @@ public class GestorePrenotazione {
     }
 
     public void aggiungiPrenotazione(Edizione edizione, LettoreRegistrato lettore) throws SQLException, IllegalArgumentException, IllegalStateException {
-        if (edizione == null || lettore == null) throw new IllegalArgumentException("Edizione e lettore sono obbligatori.");
+        if (edizione == null || lettore == null) {
+        	throw new IllegalArgumentException("Edizione e lettore sono obbligatori.");
+        }
+        
+        if(edizione.getIsbn() == null || edizione.getIsbn().isBlank()) {
+        	throw new IllegalArgumentException("ISBN dell'edizione obbligatorio.");
+        }
+        
         if (lettore.getCodiceFiscale() == null || lettore.getCodiceFiscale().isBlank()) {
             throw new IllegalArgumentException("Il lettore deve essere registrato.");
         }
@@ -106,10 +113,10 @@ public class GestorePrenotazione {
     }
     
     public Set<Prenotazione> ricercaPrenotazioni(LettoreRegistrato lettore)throws SQLException, IllegalArgumentException {
-
-        if (lettore == null)
-            throw new IllegalArgumentException("Lettore obbligatorio.");
-
+        if (lettore == null || lettore.getCodiceFiscale() == null || lettore.getCodiceFiscale().isBlank()) {
+        	throw new IllegalArgumentException("Lettore obbligatorio.");
+        }
+            
         // Recupero le prenotazioni
         ArrayList<Prenotazione> lista = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
 
@@ -126,14 +133,18 @@ public class GestorePrenotazione {
     }
 
     public boolean verificaNumeroPrenotazioni(LettoreRegistrato lettore) throws SQLException, IllegalArgumentException {
-        if (lettore == null) throw new IllegalArgumentException("Lettore obbligatorio.");
+    	if (lettore == null || lettore.getCodiceFiscale() == null || lettore.getCodiceFiscale().isBlank()) {
+        	throw new IllegalArgumentException("Lettore obbligatorio.");
+        }
         return prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale()).size() < prenotazioniMassime;
     }
 
     public void rimuoviPrenotazione(Prenotazione prenotazione) throws SQLException, IllegalArgumentException, IllegalStateException {
-    	if (prenotazione == null || prenotazione.getCopiaPrenotata() == null) {
-            throw new IllegalArgumentException("Prenotazione e copia associata sono obbligatorie.");
-        }
+    	//Controllo la prenotazione
+    	if(prenotazione == null || prenotazione.getIdPrenotazione() <= 0 || prenotazione.getCopiaPrenotata() == null) {
+    		throw new IllegalArgumentException("Prenotazione non valida.");
+    	}
+    	//Prendo la prenotazione attiva e la controllo
         Prenotazione corrente = prenotazioneDAO.doRetrieveAttivaByCopia(prenotazione.getCopiaPrenotata().getIdCopia());
         if (corrente == null || corrente.getIdPrenotazione() != prenotazione.getIdPrenotazione()) {
             throw new IllegalStateException("La prenotazione non risulta attiva.");

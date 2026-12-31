@@ -34,6 +34,12 @@ public class GestorePrestito {
     	if (nuovoPrestito == null || nuovoPrestito.getLettore() == null || nuovoPrestito.getCopia() == null) {
             throw new IllegalArgumentException("Prestito, lettore e copia sono obbligatori.");
         }
+    	
+    	String codiceFiscale = nuovoPrestito.getLettore().getCodiceFiscale();
+    	
+    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    		throw new IllegalArgumentException("Codice fiscale del lettore non valido");
+    	}
 
         GestoreSospensione gestoreSospensione = new GestoreSospensione();
         if (gestoreSospensione.verificaSospensione(nuovoPrestito.getLettore().getCodiceFiscale())) {
@@ -125,6 +131,9 @@ public class GestorePrestito {
     }
     
     public Prestito getPrestitoById(int idPrestito) throws SQLException{
+    	if(idPrestito <= 0) {
+    		throw new IllegalArgumentException("ID prestito non valido.");
+    	}
     	Prestito p = prestitoDAO.doRetrieveByKey(idPrestito);
         if (p != null) {
             String isbn = p.getCopia().getEdizione().getIsbn();

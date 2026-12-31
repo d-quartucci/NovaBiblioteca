@@ -94,6 +94,9 @@ public class GestoreCopia {
     }
     
     public Copia getCopiaById(int idCopia) throws SQLException, IllegalArgumentException {
+    	if(idCopia <= 0) {
+    		throw new IllegalArgumentException("ID copia non valido.");
+    	}
     	return copiaDAO.doRetrieveByKey(idCopia);
     }
     

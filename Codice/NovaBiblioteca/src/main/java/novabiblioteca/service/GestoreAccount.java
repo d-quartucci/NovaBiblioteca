@@ -46,8 +46,12 @@ public class GestoreAccount {
             throw new IllegalArgumentException("Nome e cognome sono obbligatori.");
         }
 
-        if (nuovoAccount.getEmail() == null || !nuovoAccount.getEmail().matches("^\\S+@\\S+\\.\\S+$")) {
+        if (nuovoAccount.getEmail() == null) {
             throw new IllegalArgumentException("L'e-mail è obbligatoria.");
+        }
+        
+        if(!nuovoAccount.getEmail().matches("^\\S+@\\S+\\.\\S+$")) {
+        	throw new IllegalArgumentException("Inserire un e-mail valida.");
         }
 
         if (accountDAO.doExistEmail(nuovoAccount.getEmail())) {
@@ -81,19 +85,43 @@ public class GestoreAccount {
 
     public Account modificaAccount(AccountLettore accountModificato) throws SQLException, IllegalArgumentException {
         if (accountModificato == null) throw new IllegalArgumentException("Account obbligatorio.");
+        
+        //Controllo sull'email dell'account modificato
         if (accountModificato.getEmail() == null || accountModificato.getEmail().isBlank()) {
             throw new IllegalArgumentException("L'e-mail è obbligatoria.");
         }
+        
+        if (!accountModificato.getEmail().matches("^\\S+@\\S+\\.\\S+$")) {
+            throw new IllegalArgumentException("Inserire un e-mail valida.");
+        }
+        
+        //Recupero l'account esistente
         Account corrente = accountDAO.doRetrieveByKey(accountModificato.getIdAccount());
         if (!(corrente instanceof AccountLettore)) {
             throw new IllegalArgumentException("Account lettore non trovato.");
         }
+        
+        //Controlli sul lettore
+        LettoreRegistrato lettore = accountModificato.getLettoreRegistrato();
+        if(lettore == null) {
+        	//Recupero il lettore dell'account esistente
+        	lettore = ((AccountLettore) corrente).getLettoreRegistrato();
+        	accountModificato.setLettoreRegistrato(lettore);
+        }
+        
+        if(lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+        	throw new IllegalArgumentException("Codice fiscale non valido");
+        }
+        
+        if (lettore.getNome() == null || lettore.getNome().isBlank() || lettore.getCognome() == null || lettore.getCognome().isBlank()) {
+            throw new IllegalArgumentException("Nome e cognome sono obbligatori.");
+        }
+        
+        //Controllo che l'e-mail non sia già utilizzata da un altro account
         if (accountDAO.doExistEmail(accountModificato.getEmail(), accountModificato.getIdAccount())) {
             throw new IllegalStateException("L'e-mail è già utilizzata da un altro account.");
         }
-        if (accountModificato.getLettoreRegistrato() == null) {
-            accountModificato.setLettoreRegistrato(((AccountLettore) corrente).getLettoreRegistrato());
-        }
+        
         accountDAO.doSaveOrUpdate(accountModificato);
         return accountModificato;
     }
@@ -127,6 +155,9 @@ public class GestoreAccount {
         if (accLettore == null) throw new IllegalArgumentException("Account lettore obbligatorio.");
         if (nuovaPassword == null || nuovaPassword.length() <= 7) {
             throw new IllegalArgumentException("La nuova password deve contenere almeno 8 caratteri.");
+        }
+        if (!nuovaPassword.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("La nuova password deve contenere almeno un numero.");
         }
         AccountLettore account = accountDAO.doRetrieveLettoreAccountByKey(accLettore.getIdAccount());
         if (account == null) throw new IllegalArgumentException("Account lettore non trovato.");

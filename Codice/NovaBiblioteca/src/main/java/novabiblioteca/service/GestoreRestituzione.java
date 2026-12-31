@@ -36,15 +36,16 @@ public class GestoreRestituzione {
         if (nuovaRestituzione == null || nuovaRestituzione.getPrestito() == null) {
             throw new IllegalArgumentException("La restituzione deve essere associata a un prestito.");
         }
-        GestorePrestito gestorePrestito = new GestorePrestito();
-        gestorePrestito.chiudiPrestito(nuovaRestituzione.getPrestito());
 
         Date dataRestituzione = nuovaRestituzione.getDataRestituzione();
         if (dataRestituzione == null) {
             dataRestituzione = new Date();
             nuovaRestituzione.setDataRestituzione(dataRestituzione);
         }
+        
         nuovaRestituzione.setGiorniRitardoRestituzione(calcolaRitardo(nuovaRestituzione.getPrestito().getDataScadenza(), dataRestituzione));
+        GestorePrestito gestorePrestito = new GestorePrestito();
+        gestorePrestito.chiudiPrestito(nuovaRestituzione.getPrestito());
         restituzioneDAO.doSaveOrUpdate(nuovaRestituzione);
     }
 
@@ -58,12 +59,12 @@ public class GestoreRestituzione {
         return (int) Math.max(0, ChronoUnit.DAYS.between(scadenza, restituzione));
     }
 
-    public Set<Restituzione> ricercaRestituzione(String codiceFiscale)
-            throws SQLException {
+    public Set<Restituzione> ricercaRestituzione(String codiceFiscale) throws SQLException {
 
-        if (codiceFiscale == null || codiceFiscale.isBlank()) {
-            throw new IllegalArgumentException("Codice fiscale obbligatorio.");
+        if (codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+            throw new IllegalArgumentException("Codice fiscale non valido.");
         }
+        
         GestorePrestito gestorePrestito = new GestorePrestito();
         GestoreEdizione gestoreEdizione = new GestoreEdizione();
         
@@ -91,8 +92,7 @@ public class GestoreRestituzione {
         return restituzioni;
     }
     
-    public Set<Restituzione> ricercaTutteRestituzioni(Date data)throws SQLException {
-
+    public Set<Restituzione> ricercaTutteRestituzioni(Date data) throws SQLException {
         ArrayList<Restituzione> lista;
 
         if (data == null) {
@@ -102,13 +102,9 @@ public class GestoreRestituzione {
         }
 
         GestoreEdizione gestoreEdizione = new GestoreEdizione();
-
         for (Restituzione r : lista) {
-
             String isbn = r.getPrestito().getCopia().getEdizione().getIsbn();
-
             Edizione edizione = gestoreEdizione.getEdizioneById(isbn);
-
             r.getPrestito().getCopia().setEdizione(edizione);
         }
 

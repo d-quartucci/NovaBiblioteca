@@ -33,10 +33,16 @@ public class GestoreSospensione {
     }
 
     public Set<Sospensione> ricercaSospensione(String codiceFiscale) throws SQLException {
+    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    		throw new IllegalArgumentException("Codice fiscale non valido.");
+    	}
         return new LinkedHashSet<>(sospensioneDAO.doRetrieveByCodiceFiscale(codiceFiscale));
     }
     
     public Sospensione ricercaSospensioneAttiva(String codiceFiscale) throws SQLException{
+    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    		throw new IllegalArgumentException("Codice fiscale non valido.");
+    	}
     	return sospensioneDAO.doRetrieveAttivaByCodiceFiscale(codiceFiscale);
     }
     
@@ -54,6 +60,9 @@ public class GestoreSospensione {
     }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {
+    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    		throw new IllegalArgumentException("Codice fiscale non valido.");
+    	}
         return sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale);
     }
 
@@ -61,18 +70,29 @@ public class GestoreSospensione {
         if (nuovaSospensione == null || nuovaSospensione.getLettore() == null) {
             throw new IllegalArgumentException("La sospensione deve essere associata a un lettore.");
         }
-        if (nuovaSospensione.getLettore().getCodiceFiscale() == null) {
-            throw new IllegalArgumentException("Il lettore della sospensione deve essere già registrato.");
-        }
+        
+        String codiceFiscale = nuovaSospensione.getLettore().getCodiceFiscale();
+        
+        if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    		throw new IllegalArgumentException("Codice fiscale non valido.");
+    	}
+        
         if (nuovaSospensione.getMotivazione() == null || nuovaSospensione.getMotivazione().isBlank()) {
             throw new IllegalArgumentException("La motivazione della sospensione è obbligatoria.");
         }
+        
         if (nuovaSospensione.getDataInizio() == null || nuovaSospensione.getDataFine() == null
                 || !nuovaSospensione.getDataFine().after(nuovaSospensione.getDataInizio())) {
             throw new IllegalArgumentException("La data di fine deve essere successiva alla data di inizio.");
         }
+        
+        if(sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale)) {
+        	throw new IllegalArgumentException("Il lettore possiede già una sospensione attiva.");
+        }
 
         nuovaSospensione.setStatoSospensione(StatoSospensione.ATTIVA);
+        
+        //Rimozione delle prenotazioni del lettore
         if(nuovaSospensione.getLettore() instanceof LettoreRegistrato) {
         	GestorePrenotazione gestorePrenotazione = new GestorePrenotazione();
             for (Prenotazione prenotazione : gestorePrenotazione.ricercaPrenotazioni((LettoreRegistrato) nuovaSospensione.getLettore())) {
@@ -84,13 +104,11 @@ public class GestoreSospensione {
     
     
     public void revocaSospensione(Lettore lettore) throws SQLException, IllegalArgumentException, IllegalStateException {
-    	
-        if (lettore == null || lettore.getCodiceFiscale() == null) {
-            throw new IllegalArgumentException("Lettore obbligatorio.");
+        if (lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+            throw new IllegalArgumentException("Lettore non valido.");
         }
 
         Sospensione sospensioneAttiva = sospensioneDAO.doRetrieveAttivaByCodiceFiscale(lettore.getCodiceFiscale());
-
         if (sospensioneAttiva == null) {
             throw new IllegalStateException("Il lettore non ha sospensioni attive da revocare.");
         }

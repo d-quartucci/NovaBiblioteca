@@ -34,6 +34,9 @@ public class GestoreEdizione {
         if (nuovaEdizione.getIsbn() == null || nuovaEdizione.getIsbn().isBlank()) {
             throw new IllegalArgumentException("L'ISBN è obbligatorio.");
         }
+        if(!nuovaEdizione.getIsbn().matches("\\d{13}|\\d{9}X|\\d{10}")) {
+        	throw new IllegalArgumentException("L'ISBN non è valido.");
+        }
         if (edizioneDAO.doExistISBN(nuovaEdizione.getIsbn())) {
             throw new IllegalStateException("Esiste già un'edizione con questo ISBN.");
         }
@@ -51,8 +54,11 @@ public class GestoreEdizione {
     }
 
     /** Nell'ODD il parametro ISBN è di tipo String: la ricerca usa quindi l'ISBN. */
-    public Edizione getEdizioneById(String ISBN) throws SQLException {
-        return edizioneDAO.doRetrieveByISBN(ISBN);
+    public Edizione getEdizioneById(String isbn) throws SQLException {
+    	if(isbn == null || isbn.isBlank()) {
+    		throw new IllegalArgumentException("ISBN obbligatorio.");
+    	}
+        return edizioneDAO.doRetrieveByISBN(isbn);
     }
 
     public Set<Edizione> getEdizioniByFilters(String titolo, String ISBN, String editore, String autore, String categoria, String lingua, String soloDisponibili) 
