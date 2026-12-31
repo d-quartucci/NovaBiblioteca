@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Set;
 
 @WebServlet("/admin/gestionePrenotazione")
@@ -35,7 +36,7 @@ public class GestionePrenotazioneAdminServlet extends HttpServlet {
 
             try {
                 data = Date.valueOf(LocalDate.parse(dataParametro));
-            } catch (IllegalArgumentException e) {
+            } catch (IllegalArgumentException | DateTimeParseException e) {
 
                 request.setAttribute("errore","La data inserita non è valida.");
                 caricaPagina(request, response, null);
