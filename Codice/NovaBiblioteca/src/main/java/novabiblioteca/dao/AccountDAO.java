@@ -105,6 +105,17 @@ public class AccountDAO implements GenericDAO<Account, Integer> {
                 // Gestione della tabella account_lettore
                 if (bean instanceof AccountLettore) {
                 	
+                	String queryInserisciLettore =
+                	        "INSERT INTO lettore (codice_fiscale) "
+                	        + "VALUES (?) "
+                	        + "ON DUPLICATE KEY UPDATE "
+                	        + "codice_fiscale = VALUES(codice_fiscale)";
+
+                	try (PreparedStatement ps = conn.prepareStatement(queryInserisciLettore)) {
+                	    ps.setString(1, lettore.getCodiceFiscale());
+                	    ps.executeUpdate();
+                	}
+                	
                 	String queryLettore =
                 	        "INSERT INTO lettore_registrato (codice_fiscale, nome, cognome) "
                 	        + "VALUES (?, ?, ?) "

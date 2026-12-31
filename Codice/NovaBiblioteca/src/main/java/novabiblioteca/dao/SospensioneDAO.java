@@ -32,6 +32,7 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
     public synchronized void doSaveOrUpdate(Sospensione bean) throws SQLException {
         String queryUpdate = "UPDATE sospensione SET data_inizio = ?, motivazione = ?, data_fine = ?, stato = ?, id_operatore = ?, codice_fiscale = ? WHERE id_sospensione = ?";
         String querySave = "INSERT INTO sospensione (data_inizio, motivazione, data_fine, stato, id_operatore, codice_fiscale) VALUES (?, ?, ?, ?, ?, ?)";
+        String queryLettore = "INSERT INTO lettore (codice_fiscale) VALUES (?) " + "ON DUPLICATE KEY UPDATE " + "codice_fiscale = VALUES(codice_fiscale)";
         
         if (bean.getLettore() == null || bean.getLettore().getCodiceFiscale() == null) {
             throw new SQLException("La sospensione deve essere associata a un lettore persistito.");
@@ -50,6 +51,11 @@ public class SospensioneDAO implements GenericDAO<Sospensione, Integer> {
         }
 
         try (Connection conn = ds.getConnection()) {
+        	//Verifica che esiste il codice fiscale a cui fare riferimento
+        	try (PreparedStatement ps = conn.prepareStatement(queryLettore)) {
+                ps.setString(1, bean.getLettore().getCodiceFiscale());
+                ps.executeUpdate();
+            }
             if (bean.getIdSospensione() > 0) {
                 try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
                     impostaParametri(ps, bean);

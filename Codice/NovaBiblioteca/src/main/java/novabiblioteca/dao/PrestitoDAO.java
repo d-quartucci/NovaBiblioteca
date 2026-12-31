@@ -38,7 +38,7 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
     public synchronized void doSaveOrUpdate(Prestito bean) throws SQLException {
         String queryUpdate = "UPDATE prestito SET data_inizio = ?, data_scadenza = ?, attivo = ?, codice_fiscale = ?, id_copia = ?, id_operatore = ? WHERE id_prestito = ?";
         String querySave = "INSERT INTO prestito (data_inizio, data_scadenza, attivo, codice_fiscale, id_copia, id_operatore) VALUES (?, ?, ?, ?, ?, ?)";
-        
+        String queryLettore = "INSERT INTO lettore (codice_fiscale) VALUES (?) " + "ON DUPLICATE KEY UPDATE " + "codice_fiscale = VALUES(codice_fiscale)";
         if (bean == null) {
             throw new SQLException("Prestito non valido.");
         }
@@ -52,6 +52,11 @@ public class PrestitoDAO implements GenericDAO<Prestito, Integer> {
         }
 
         try (Connection conn = ds.getConnection()) {
+        	//Verifica che esiste il codice fiscale a cui fare riferimento
+        	try (PreparedStatement ps = conn.prepareStatement(queryLettore)) {
+                ps.setString(1, bean.getLettore().getCodiceFiscale());
+                ps.executeUpdate();
+            }
             if (bean.getIdPrestito() > 0) {
                 try (PreparedStatement ps = conn.prepareStatement(queryUpdate)) {
                     impostaParametri(ps, bean);
