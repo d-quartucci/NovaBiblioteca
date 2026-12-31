@@ -35,7 +35,7 @@
 		</c:if>
         	<!-- SOSPENDI -->
         <c:if test="${not statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/sospendiLettore" method="GET">
+            <form action="${pageContext.request.contextPath}/admin/registraSospensione" method="GET">
                  <input type="hidden"  name="codiceFiscale" value="${codiceFiscale}">
                  <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
             </form>

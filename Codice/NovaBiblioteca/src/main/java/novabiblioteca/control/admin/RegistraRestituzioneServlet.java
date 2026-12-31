@@ -70,7 +70,6 @@ public class RegistraRestituzioneServlet extends HttpServlet {
             int ritardo = new GestoreRestituzione().calcolaRitardo(prestito.getDataScadenza(), new Date());
 	    	request.setAttribute("giorniRitardo", ritardo);
 	    	
-	    	GestoreRestituzione gestoreRestituzione = new GestoreRestituzione();
 	    	AccountOperatore operatore = (AccountOperatore) session.getAttribute("utente");
 	    	Restituzione restituzione = new Restituzione(new Date(), 0);
 	    	restituzione.setPrestito(prestito);
