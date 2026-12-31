@@ -16,7 +16,9 @@
 
         <form action="${pageContext.request.contextPath}/admin/registraPrestito"
               method="POST">
-
+			<!-- SERVE A RICORDARE IL TIPO DI PRESTITO (PER COPIA DISPONIBILE O DA PRENOTAZIONE) -->
+			<input type="hidden" name="tipo" value="${tipo}">
+			
             <fieldset>
 
 				<!-- SEZIONE ALTA CODICE FISCALE E ID COPIA AFFIANCATE -->
@@ -35,8 +37,8 @@
                                    name="codiceFiscale"
                                    value="${codiceFiscale}"
                                    placeholder="Codice Fiscale"
-                                   ${not empty codiceFiscale ? 'readonly' : 'required'}
-                                   ${empty codiceFiscale ? 'pattern="[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]"' : ''}>
+                                   ${tipo eq 'riservata' ? 'readonly' : 'required'}
+                                   pattern="[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]">
                         </div>
                     </div>
 

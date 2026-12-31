@@ -30,9 +30,9 @@
                 <b>Stato sospensione:</b>
                 <c:choose>
                     <c:when test="${not empty sospensione}">
-                        sospeso fino al <b><i><fmt:formatDate value="${sospensione.dataFine}" pattern="dd/MM/yyyy"/></i></b>
+                        sospeso fino al <b><fmt:formatDate value="${sospensione.dataFine}" pattern="dd/MM/yyyy"/></b>.
                     </c:when>
-                    <c:otherwise>non sei sospeso</c:otherwise>
+                    <c:otherwise>non sei sospeso.</c:otherwise>
                 </c:choose>
             </li>
         </ul>

@@ -53,7 +53,7 @@
 
                         <!-- Copia -->
                         <p class="mb-0 text-body-secondary">
-                            <span class="fw-semibold">Copia:</span>
+                            <span class="fw-semibold">Copia (ID: <c:out value="${p.copiaPrenotata.idCopia}"/>):</span>
                             <c:out value="${p.copiaPrenotata.edizione.titolo}"/>
                         </p>
 

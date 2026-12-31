@@ -49,9 +49,9 @@
                             </a>
                         </h3>
                         
-                        <!-- Copia -->
+                        <!-- Copia -->         
                         <p class="mb-0 text-body-secondary">
-                            <span class="fw-semibold">Copia:</span>
+                            <span class="fw-semibold">Copia (ID: <c:out value="${r.prestito.copia.idCopia}"/>):</span>
                             <c:out value="${r.prestito.copia.edizione.titolo}"/>
                         </p>
 

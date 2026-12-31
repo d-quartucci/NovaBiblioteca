@@ -150,7 +150,7 @@
 					
 					    <div class="card mb-6 mt-4 shadow-sm">
 					        <h3 class="card-header d-flex flex-row justify-content-between align-items-center">
-							    <span>Copia ID<c:out value="${c.idCopia}"/> - <c:out value="${edizione.titolo}"/></span>
+							    <span>Copia ID: <c:out value="${c.idCopia}"/> - <c:out value="${edizione.titolo}"/></span>
 							    <span class="badge badge-outline rounded-pill theme-${temi[statoCopia]} ms-3">${statoCopia}</span>
 							</h3>
 
@@ -166,6 +166,7 @@
 					            </form>
 					            <c:if test="${c.stato == 'DISPONIBILE'}">
 					            	<form action="${pageContext.request.contextPath}/admin/registraPrestito" method="GET">
+					            		<input type="hidden" name="tipo" value="disponibile"> <!-- Serve per rendere NON readonly il campo del CF nel form del prestito -->
 						                <input type="hidden" name="idCopia" value="${c.idCopia}">
 						                <button type="submit" class="btn-outline theme-accent">
 								            Presta copia

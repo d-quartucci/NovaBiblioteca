@@ -32,11 +32,14 @@ public class RegistraPrestitoServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String codiceFiscale = request.getParameter("codiceFiscale");
 	    String copia = request.getParameter("idCopia");
+	    //Serve a capire se rendere readonly il campo del codice fiscale oppure no
+	    String tipo = request.getParameter("tipo");
 	    if(codiceFiscale == null) {
 	    	codiceFiscale = "";
 	    }
 	    request.setAttribute("codiceFiscale", codiceFiscale);
 	    request.setAttribute("idCopia", copia);
+	    request.setAttribute("tipo", tipo);
 	    mostraPagina(request, response);
 	}
 
@@ -54,9 +57,11 @@ public class RegistraPrestitoServlet extends HttpServlet {
         String id = request.getParameter("idCopia");
         String data = request.getParameter("dataFine");
         String codiceFiscale = request.getParameter("codiceFiscale");
+        String tipo = request.getParameter("tipo");
         request.setAttribute("codiceFiscale", codiceFiscale);
         request.setAttribute("idCopia", id);
         request.setAttribute("dataFine", data);  
+        request.setAttribute("tipo", tipo);
         
 	    if (codiceFiscale == null || codiceFiscale.isBlank()) {
 	    	request.setAttribute("log", "Errore: il codice fiscale non può essere vuoto.");
@@ -101,8 +106,6 @@ public class RegistraPrestitoServlet extends HttpServlet {
 			return;
 		}
         
-        
-
         try {
         	GestoreAccount gestoreAccount = new GestoreAccount();
         	GestoreSospensione gestoreSospensione = new GestoreSospensione();

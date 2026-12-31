@@ -50,7 +50,7 @@
                         
                         <!-- Copia -->
                         <p class="mb-0 text-body-secondary">
-                            <span class="fw-semibold">Copia:</span>
+                            <span class="fw-semibold">Copia (ID: <c:out value="${p.copia.idCopia}"/>):</span>
                             <c:out value="${p.copia.edizione.titolo}"/>
                         </p>
 
@@ -73,7 +73,7 @@
                             	<c:out value="ATTIVO"/>
                         	</c:if>
                         	<c:if test="${not p.attiva}">
-                            	<fmt:formatDate value="Chiuso il: ${p.dataRestituzione}" pattern="dd/MM/yyyy"/><br>
+                            	CHIUSO IN DATA: <fmt:formatDate value="${p.restituzione.dataRestituzione}" pattern="dd/MM/yyyy"/><br><br>
                         	</c:if>
                         </p>
                     </div>
