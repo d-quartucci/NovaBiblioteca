@@ -7,7 +7,7 @@
 		<h1 class="presentazione">Registrazione completata</h1>
 		<p>Password temporanea: <strong><c:out value="${passwordTemporanea}"/></strong></p>
 		<p>Comunicala al lettore: non verrà mostrata di nuovo.</p>
-		<form method="GET" action="${pageContext.request.contextPath}/admin/GestioneAccount">
+		<form method="GET" action="${pageContext.request.contextPath}/admin/gestioneAccount">
 			<button type="submit">Conferma</button>
 		</form>
 	</c:if>
