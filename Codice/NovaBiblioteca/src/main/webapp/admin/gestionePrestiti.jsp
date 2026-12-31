@@ -85,14 +85,11 @@
     <!-- Nessun risultato -->
     <c:if test="${empty listaPrestiti}">
         <div class="alert alert-info text-center" role="status">
-            <h3 id="nessunRisultato" class="h5 alert-heading">
-                Nessun risultato trovato
-            </h3>
             <p class="mb-0">
+            <b>Nessun risultato trovato.</b> 
                 Non è stato trovato alcun risultato.
                 Prova a modificare i filtri di ricerca.
             </p>
         </div>
-
     </c:if>
 	</section>	
