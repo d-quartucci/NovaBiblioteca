@@ -84,7 +84,7 @@ public class ModificaLettoreServlet extends HttpServlet {
 				gestoreAccount.modificaAccount(account);
 				//Lo setto in sessione perché faccio redirect
 				request.getSession().setAttribute("log", "Account modificato con successo!");
-				//Non lo salvo in sessione per evitare problemi con altre possibili operazioni con altri account
+				//Il CF invece lo passo nell'URL, così non si confonde con altri account aperti
 				response.sendRedirect(request.getContextPath() + "/admin/modificaLettore?codiceFiscale=" + codiceFiscale);
 				return;	
 			}

@@ -230,7 +230,7 @@ public class EdizioneDAO implements GenericDAO<Edizione, String> {
 
     private void caricaAutoriCategorie(Connection conn, Edizione edizione) throws SQLException {
         ArrayList<String> autori = new ArrayList<>();
-        String queryAutori = "SELECT autore FROM autore_edizione WHERE isbn = ? ORDER BY autore";
+        String queryAutori = "SELECT autore FROM autore_edizione WHERE isbn = ? ORDER BY posizione";
         try (PreparedStatement ps = conn.prepareStatement(queryAutori)) {
             ps.setString(1, edizione.getIsbn());
             try (ResultSet rs = ps.executeQuery()) {

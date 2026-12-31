@@ -78,7 +78,7 @@ public class RegistraRestituzioneServlet extends HttpServlet {
 	    	new GestoreRestituzione().aggiungiRestituzione(restituzione);
 	    	
 	    	session.setAttribute("logSession", "Restituzione registrata con successo");
-	    	response.sendRedirect(request.getContextPath() + "/admin/gestionePrestiti");
+	    	response.sendRedirect(request.getContextPath() + "/admin/gestioneRestituzioni");
 	    	
         } catch (NumberFormatException ex) {
         	request.setAttribute("errorMessage", "Id del prestito non valido.");
