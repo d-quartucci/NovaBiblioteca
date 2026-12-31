@@ -121,7 +121,7 @@
                             <select name="categoria" class="form-control" aria-label="Categoria" required>
                                 <option value="">Scegli...</option>
                                 <c:forEach var="cat" items="${listaCategorie}">
-                                    <option value="${cat.name()}" ${scelta == cat.name() ? 'selected' : ''}>${cat}</option>
+                                    <option value="${cat.name()}" ${scelta == cat.name() ? 'selected' : ''}>${cat.toString()}</option>
                                 </c:forEach>
                             </select>
 

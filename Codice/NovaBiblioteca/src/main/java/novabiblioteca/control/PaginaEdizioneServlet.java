@@ -21,10 +21,11 @@ public class PaginaEdizioneServlet extends HttpServlet {
     }
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		String isbn = request.getParameter("isbn").toString();
+		String isbn = request.getParameter("isbn");
 		if(isbn == null || isbn.isBlank()) {
 			request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: ISBN non valido.");
 			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+			return;
 		}
 		GestoreEdizione gestoreEdizione = new GestoreEdizione();
 		try {
@@ -32,6 +33,7 @@ public class PaginaEdizioneServlet extends HttpServlet {
 			if(edizione == null) {
 				request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: Edizione non trovata.");
 				request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+				return;
 			}
 			request.setAttribute("edizione", edizione);
 			request.getRequestDispatcher("/common/edizione.jsp").forward(request, response);

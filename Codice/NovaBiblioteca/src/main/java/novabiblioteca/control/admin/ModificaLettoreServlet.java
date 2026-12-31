@@ -37,7 +37,7 @@ public class ModificaLettoreServlet extends HttpServlet {
 		try {
 			AccountLettore account =  new GestoreAccount().ricercaAccountLettore(codiceFiscale);
 			if(account == null) {
-				response.sendRedirect(request.getContextPath() + "/admin/GestioneAccount");
+				response.sendRedirect(request.getContextPath() + "/admin/gestioneAccount");
 				return;
 			}
 			request.setAttribute("account", account);
@@ -64,7 +64,7 @@ public class ModificaLettoreServlet extends HttpServlet {
 			AccountLettore account = gestoreAccount.ricercaAccountLettore(codiceFiscale);
 			
 			if(account == null) {
-				response.sendRedirect(request.getContextPath() + "/admin/GestioneAccount");
+				response.sendRedirect(request.getContextPath() + "/admin/gestioneAccount");
 				return;
 			}
 			
