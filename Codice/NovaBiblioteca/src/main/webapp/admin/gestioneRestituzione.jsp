@@ -8,7 +8,7 @@
     		
     		<form id="formFiltriAdmin" name="formFiltriAdmin"
 				      class="d-flex flex-wrap align-items-center gap-2"
-				      action="${pageContext.request.contextPath}/admin/gestioneRestituzione" method="POST">
+				      action="${pageContext.request.contextPath}/admin/gestioneRestituzioni" method="POST">
 				
 				    <span id="dataLabel">Prenotato il:</span>
 				   
