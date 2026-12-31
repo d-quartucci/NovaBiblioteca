@@ -3,6 +3,7 @@ package novabiblioteca.service;
 import novabiblioteca.dao.PrestitoDAO;
 import novabiblioteca.model.Copia;
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.model.Prestito;
@@ -37,7 +38,7 @@ public class GestorePrestito {
     	
     	String codiceFiscale = nuovoPrestito.getLettore().getCodiceFiscale();
     	
-    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    	if(codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
     		throw new IllegalArgumentException("Codice fiscale del lettore non valido");
     	}
 

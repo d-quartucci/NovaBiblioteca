@@ -22,14 +22,13 @@ public class RevocaSospensioneServlet extends HttpServlet {
 		
 		GestoreSospensione sospensione = new GestoreSospensione();
 		
-	      if (codiceFiscale == null || codiceFiscale.isBlank()) {
-	            request.setAttribute("errore", "Codice fiscale mancante.");
+	      if (codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
+	            request.setAttribute("errore", "Codice fiscale non valido.");
 	            request.getRequestDispatcher("/admin/infoLettore.jsp").forward(request, response);
 	            return;
 	        }
 	      
 	      try {
-
 	            Lettore lettore = new Lettore();
 	            lettore.setCodiceFiscale(codiceFiscale);
 

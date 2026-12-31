@@ -2,6 +2,7 @@ package novabiblioteca.service;
 
 import novabiblioteca.dao.RestituzioneDAO;
 import novabiblioteca.model.Edizione;
+import novabiblioteca.model.Lettore;
 import novabiblioteca.model.Prestito;
 import novabiblioteca.model.Restituzione;
 import java.sql.SQLException;
@@ -61,7 +62,7 @@ public class GestoreRestituzione {
 
     public Set<Restituzione> ricercaRestituzione(String codiceFiscale) throws SQLException {
 
-        if (codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+        if (codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
             throw new IllegalArgumentException("Codice fiscale non valido.");
         }
         

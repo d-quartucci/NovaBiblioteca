@@ -3,6 +3,7 @@ package novabiblioteca.service;
 import novabiblioteca.dao.AccountDAO;
 import novabiblioteca.model.Account;
 import novabiblioteca.model.AccountLettore;
+import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 
 import java.nio.charset.StandardCharsets;
@@ -38,7 +39,7 @@ public class GestoreAccount {
         
         LettoreRegistrato lettore = nuovoAccount.getLettoreRegistrato();
         
-        if(lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+        if(lettore == null || lettore.getCodiceFiscale() == null || !Lettore.isCodiceFiscaleValido(lettore.getCodiceFiscale())) {
         	throw new IllegalArgumentException("Codice fiscale non valido");
         }
         
@@ -109,7 +110,7 @@ public class GestoreAccount {
         	accountModificato.setLettoreRegistrato(lettore);
         }
         
-        if(lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+        if(lettore == null || lettore.getCodiceFiscale() == null || !Lettore.isCodiceFiscaleValido(lettore.getCodiceFiscale())) {
         	throw new IllegalArgumentException("Codice fiscale non valido");
         }
         

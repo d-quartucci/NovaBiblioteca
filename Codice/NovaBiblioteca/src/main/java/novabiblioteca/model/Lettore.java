@@ -45,4 +45,8 @@ public class Lettore implements Serializable {
         Lettore other = (Lettore) obj;
         return Objects.equals(codiceFiscale, other.codiceFiscale);
     }
+    
+    public static boolean isCodiceFiscaleValido(String codiceFiscale) {
+        return codiceFiscale != null && codiceFiscale.matches("[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]");
+    }
 }

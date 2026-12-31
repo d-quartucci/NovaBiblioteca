@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import novabiblioteca.model.Lettore;
 import novabiblioteca.model.LettoreRegistrato;
 import novabiblioteca.model.Prenotazione;
 import novabiblioteca.service.GestoreAccount;
@@ -26,9 +27,8 @@ public class CercaLettoriServlet extends HttpServlet {
 
 		String codiceFiscale = request.getParameter("codiceFiscale");
 		
-        // 1) controllo solo sulla lunghezza, maiuscole/minuscole non contano
-        if (codiceFiscale == null || codiceFiscale.trim().length() != 16) {
-        	request.setAttribute("errore", "Il codice fiscale deve avere 16 caratteri.");
+        if (codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
+        	request.setAttribute("errore", "Codice fiscale non valido: deve essere tutto maiuscolo e nel formato del tipo: ABCDEF12A12A123A." );
 		    mostraPaginaLettore(request, response);
 		    return;
         }

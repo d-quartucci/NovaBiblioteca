@@ -33,14 +33,14 @@ public class GestoreSospensione {
     }
 
     public Set<Sospensione> ricercaSospensione(String codiceFiscale) throws SQLException {
-    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    	if(codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
     		throw new IllegalArgumentException("Codice fiscale non valido.");
     	}
         return new LinkedHashSet<>(sospensioneDAO.doRetrieveByCodiceFiscale(codiceFiscale));
     }
     
     public Sospensione ricercaSospensioneAttiva(String codiceFiscale) throws SQLException{
-    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    	if(codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
     		throw new IllegalArgumentException("Codice fiscale non valido.");
     	}
     	return sospensioneDAO.doRetrieveAttivaByCodiceFiscale(codiceFiscale);
@@ -60,7 +60,7 @@ public class GestoreSospensione {
     }
 
     public boolean verificaSospensione(String codiceFiscale) throws SQLException {
-    	if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+    	if(codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
     		throw new IllegalArgumentException("Codice fiscale non valido.");
     	}
         return sospensioneDAO.doExistsAttivaByCodiceFiscale(codiceFiscale);
@@ -73,7 +73,7 @@ public class GestoreSospensione {
         
         String codiceFiscale = nuovaSospensione.getLettore().getCodiceFiscale();
         
-        if(codiceFiscale == null || !codiceFiscale.matches("[A-Z0-9]{16}")) {
+        if(codiceFiscale == null || !Lettore.isCodiceFiscaleValido(codiceFiscale)) {
     		throw new IllegalArgumentException("Codice fiscale non valido.");
     	}
         
@@ -104,7 +104,7 @@ public class GestoreSospensione {
     
     
     public void revocaSospensione(Lettore lettore) throws SQLException, IllegalArgumentException, IllegalStateException {
-        if (lettore == null || lettore.getCodiceFiscale() == null || !lettore.getCodiceFiscale().matches("[A-Z0-9]{16}")) {
+        if (lettore == null || lettore.getCodiceFiscale() == null || !Lettore.isCodiceFiscaleValido(lettore.getCodiceFiscale())) {
             throw new IllegalArgumentException("Lettore non valido.");
         }
 

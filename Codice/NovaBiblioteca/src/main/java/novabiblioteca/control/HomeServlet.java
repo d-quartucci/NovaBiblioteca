@@ -47,6 +47,7 @@ public class HomeServlet extends HttpServlet {
 		} catch (SQLException ex) {
 			request.setAttribute("errorMessage", "Errore durante il caricamento della home! Riprova più tardi.");
 			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+			return;
 		}	
 		
 		request.setAttribute("listaCategorie", CategoriaEdizione.values());
