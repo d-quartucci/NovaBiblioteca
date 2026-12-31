@@ -59,7 +59,7 @@ public class GestorePrenotazione {
         //Verifico se il lettore ha un numero di prenotazioni valido
         ArrayList<Prenotazione> prenotazioni = prenotazioneDAO.doRetrieveAttiveByCodiceFiscale(lettore.getCodiceFiscale());
         if (prenotazioni.size() >= prenotazioniMassime) {
-            throw new IllegalStateException("Il lettore ha già raggiunto il limite di " + giorniValidita + " prenotazioni attive.");
+            throw new IllegalStateException("Il lettore ha già raggiunto il limite di " + prenotazioniMassime + " prenotazioni attive.");
         }
         
         //Verifico che vi sia una copia disponibile da riservare

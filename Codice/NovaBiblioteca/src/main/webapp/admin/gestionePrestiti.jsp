@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 	<section class= "contenitore" id="filtri">
 		<h1 >Prestiti</h1> <!-- heading -->
@@ -56,13 +57,13 @@
                         <!-- DataInizio -->
                         <p class="mb-2 text-body-secondary">
                             <span class="fw-semibold">Data Inizio:</span>
-                            <c:out value="${p.dataInizio}"/>
+                            <fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- DataScadenza -->
                         <p class="mb-2 text-body-secondary">
                             <span class="fw-semibold">Data Scadenza:</span>
-                            <c:out value="${p.dataScadenza}"/>
+                            <fmt:formatDate value="${p.dataScadenza}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Attivo -->
@@ -72,7 +73,7 @@
                             	<c:out value="ATTIVO"/>
                         	</c:if>
                         	<c:if test="${not p.attiva}">
-                            	<c:out value="CHIUSO il: ${p.restituzione.dataRestituzione}"/><br>
+                            	<fmt:formatDate value="Chiuso il: ${p.dataRestituzione}" pattern="dd/MM/yyyy"/><br>
                         	</c:if>
                         </p>
                     </div>

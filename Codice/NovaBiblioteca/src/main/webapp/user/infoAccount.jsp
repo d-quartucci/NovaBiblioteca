@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -29,7 +30,7 @@
                 <b>Stato sospensione:</b>
                 <c:choose>
                     <c:when test="${not empty sospensione}">
-                        sospeso fino al <b><i>${sospensione.dataFine}</i></b>
+                        sospeso fino al <b><i><fmt:formatDate value="${sospensione.dataFine}" pattern="dd/MM/yyyy"/></i></b>
                     </c:when>
                     <c:otherwise>non sei sospeso</c:otherwise>
                 </c:choose>

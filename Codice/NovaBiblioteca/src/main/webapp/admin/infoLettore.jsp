@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 	
 <div class="card mx-auto p-4 shadow">
 <c:if test="${not empty errore}">
@@ -66,7 +67,7 @@
 					         <button type="submit" class="prenotazione">
 					             <div class="Info btn-solid btn-styled theme-primary mt-5 mb-5">
 					                 <p>Edizione: ${pr.copiaPrenotata.edizione.titolo}</p><br>
-					                 <p>Dal ${pr.dataInizio} Al ${pr.dataFine}</p>
+					                 <p>Dal <fmt:formatDate value="${pr.dataInizio}" pattern="dd/MM/yyyy"/> Al <fmt:formatDate value="${pr.dataFine}" pattern="dd/MM/yyyy"/></p>
 					                 <br>
 					                 <br>
 					             </div>
@@ -94,7 +95,7 @@
 		            <c:if test="${restituito}">
 				        <div class="Info">
 				            <p>Edizione: ${p.copia.edizione.titolo}</p><br>
-				            <p>Dal ${p.dataInizio} Al ${p.dataScadenza}</p>
+				            <p>Dal <fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/> Al <fmt:formatDate value="${p.dataScadenza}" pattern="dd/MM/yyyy"/></p>
 				            <br>
 				        	<br>
 				    	</div>
@@ -107,7 +108,7 @@
 				           	<button type="submit" class="perestito">
 						          <div class="Info">
 						              <p>Edizione: ${p.copia.edizione.titolo}</p><br>
-						              <p>Dal ${p.dataInizio} Al ${p.dataScadenza}</p>
+						              <p>Dal <fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/> Al <fmt:formatDate value="${p.dataScadenza}" pattern="dd/MM/yyyy"/></p>
 						              <br>
 						              <br>
 						          </div>
@@ -128,7 +129,7 @@
             <c:forEach var="r" items="${restituzioni}">
                 <div class="card info mt-4">
                 	<p>Edizione: ${r.prestito.copia.edizione.titolo}</p><br>
-                	<p>Restituito il ${r.dataRestituzione}</p><br>
+                	<p>Restituito il <fmt:formatDate value="${r.dataRestituzione}" pattern="dd/MM/yyyy"/></p><br>
                 	<p>Ritardo di ${r.giorniRitardoRestituzione} giorni.</p>
                 </div>
             </c:forEach>
@@ -143,7 +144,7 @@
             </c:if>
             <c:forEach var="s" items="${sospensioni}">
                 <div class="info card mt-6">
-                	<p>Dal ${s.dataInizio} Al ${s.dataFine}</p>
+                	<p>Dal <fmt:formatDate value="${s.dataInizio}" pattern="dd/MM/yyyy"/> Al <fmt:formatDate value="${s.dataFine}" pattern="dd/MM/yyyy"/></p>
                 	<p>Motivazione: ${s.motivazione}</p>
                 	<p>Stato: ${s.statoSospensione}</p><br>
                 </div>

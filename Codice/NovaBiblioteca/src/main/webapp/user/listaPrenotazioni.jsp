@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <!DOCTYPE html>
 <html lang="it">
@@ -39,8 +40,8 @@
 						<div class="card-header">Prenotazione</div>
 						<div class="card-body">
 							<h4 class="card-title">Copia di "<a href="${pageContext.request.contextPath}/edizione?isbn=${p.copiaPrenotata.edizione.isbn}">${p.copiaPrenotata.edizione.titolo}</a>"</h4>
-							<p class="card-text">prenotata fino al <i>${p.dataFine}</i> 
-							<br>prenotata in data <i>${p.dataInizio}</i><br>
+							<p class="card-text">prenotata fino al <i><fmt:formatDate value="${p.dataFine}" pattern="dd/MM/yyyy"/></i> 
+							<br>prenotata in data <i><fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/></i><br>
 							<form action="${pageContext.request.contextPath}/user/rimuoviPrenotazione" method="POST">
 								<input type="hidden" name="prenotazione" value="${p.idPrenotazione}">
 								<button type="submit" class = "btn-solid theme-danger">Cancella prenotazione</button>

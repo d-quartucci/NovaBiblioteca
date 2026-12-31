@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 	<section class= "contenitore" id="filtri">
 		<h1 >Sospensioni</h1> <!-- heading -->
@@ -51,13 +52,13 @@
                         <!-- DataInizio -->
                         <p class="mb-2 text-body-secondary">
                             <span class="fw-semibold">Data Inizio:</span>
-                            <c:out value="${s.dataInizio}"/>
+                            <fmt:formatDate value="${s.dataInizio}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- DataFine -->
                         <p class="mb-2 text-body-secondary">
                             <span class="fw-semibold">Data Fine:</span>
-                            <c:out value="${s.dataFine}"/>
+                            <fmt:formatDate value="${s.dataFine}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Motivazione -->

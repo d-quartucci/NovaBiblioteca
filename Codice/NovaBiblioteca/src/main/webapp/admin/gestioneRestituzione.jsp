@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 	<section class= "contenitore" id="filtri">
 		<h1 >Restituzioni</h1> <!-- heading -->
@@ -57,7 +58,7 @@
 						<!-- DataRestituzione -->
                         <p class="mb-2 text-body-secondary">
                             <span class="fw-semibold">Data Restituzione:</span>
-                            <c:out value="${r.dataRestituzione}"/>
+                            <fmt:formatDate value="${r.dataRestituzione}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Ridardo -->
