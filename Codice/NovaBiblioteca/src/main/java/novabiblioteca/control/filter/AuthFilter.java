@@ -39,6 +39,32 @@ public class AuthFilter extends HttpFilter implements Filter {
 		
 		String path = httpRequest.getServletPath();
 		
+		//Controllo se il lettore ha password temporenea
+		boolean passwordTemp = account instanceof AccountLettore && ((AccountLettore) account).getIsPasswordTemp();
+		//Sarà true solo per le richieste al cambio password ed eventuali script e style per dare lo stile alla pagina
+		boolean consentito = path.equals("/user/changePassword") || path.equals("/user/doChangePassword") || path.startsWith("/styles/") || path.startsWith("/scripts/");
+		
+		if(passwordTemp && !consentito) {
+			httpResponse.sendRedirect(httpRequest.getContextPath() + "/user/changePassword");
+			return;
+		}
+		
+		//Per evitare che ci non deve possa entrare nella pagina di password temporanea
+		if (path.equals("/user/changePassword")) {
+
+		    if (account == null || !(account instanceof AccountLettore)) {
+		        httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
+		        return;
+		    }
+
+		    AccountLettore lettore = (AccountLettore) account;
+
+		    if (!Boolean.TRUE.equals(lettore.getIsPasswordTemp())) {
+		        httpResponse.sendRedirect(httpRequest.getContextPath() + "/home");
+		        return;
+		    }
+		}
+		
 		//Blocco l'accesso diretto alle JSP
         if (httpRequest.getDispatcherType() == DispatcherType.REQUEST && path.endsWith(".jsp")) {
             httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
@@ -57,21 +83,6 @@ public class AuthFilter extends HttpFilter implements Filter {
 		if(path.contains("/admin/") && (account == null || !"operatore".equals(ruolo))) {
 			httpResponse.sendRedirect(httpRequest.getContextPath() + "/home");
 			return;
-		}
-		
-		if (path.equals("/changePassword")) {
-
-		    if (account == null || !(account instanceof AccountLettore)) {
-		        httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
-		        return;
-		    }
-
-		    AccountLettore lettore = (AccountLettore) account;
-
-		    if (!Boolean.TRUE.equals(lettore.getIsPasswordTemp())) {
-		        httpResponse.sendRedirect(httpRequest.getContextPath() + "/home");
-		        return;
-		    }
 		}
 		
 		chain.doFilter(request, response);

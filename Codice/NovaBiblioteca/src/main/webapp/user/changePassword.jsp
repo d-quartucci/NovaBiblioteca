@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -27,12 +28,17 @@
         <li>Deve contenere almeno 8 caratteri.</li>
         <li>Deve contenere almeno un numero.</li>
     </ul>
-	
+	<c:if test="${not empty errorPassword}">
+    <div class="alert theme-danger" role="alert">
+        <p><c:out value="${errorPassword}"/></p>
+    </div>
+    <c:remove var="errorPassword" scope="session"/>
+</c:if>
 	<form 
 		id="changePasswordForm" 
 		name="changePasswordForm" 
 		method="POST" 
-		action="${pageContext.request.contextPath}/doChangePassword"
+		action="${pageContext.request.contextPath}/user/doChangePassword"
 	>	
 	
 		<div class="mb-4">
@@ -46,8 +52,6 @@
                         type="password"
                         class="form-control"
                         placeholder="Inserisci la nuova password"
-                        pattern="(?=.*\d).{8,}"
-                        minlength="8"
                         autocomplete="new-password"
                         aria-describedby="passwordHelp"
                         title="La password deve avere almeno 8 caratteri e contenere almeno un numero."

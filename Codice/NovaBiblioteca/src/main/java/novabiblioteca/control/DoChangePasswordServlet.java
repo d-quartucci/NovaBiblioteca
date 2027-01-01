@@ -12,28 +12,33 @@ import novabiblioteca.service.GestoreAccount;
 import java.io.IOException;
 import java.sql.SQLException;
 
-@WebServlet("/doChangePassword")
+@WebServlet("/user/doChangePassword")
 public class DoChangePasswordServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
     public DoChangePasswordServlet() {
         super();
     }
-
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		doPost(request, response);	
-	}
-
+    
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		GestoreAccount gestoreAccount = new GestoreAccount();
 		String nuovaPassword = request.getParameter("password");
 		HttpSession session = request.getSession(false);
 		AccountLettore accountLettore = (AccountLettore) session.getAttribute("utente");
 		try{
+			GestoreAccount gestoreAccount = new GestoreAccount();
 			gestoreAccount.impostaPassword(accountLettore, nuovaPassword);
+		} catch(IllegalArgumentException ex) {
+			session.setAttribute("errorPassword", ex.getMessage());
+	        response.sendRedirect(request.getContextPath() + "/changePassword");
+	        return;
+		} catch(IllegalStateException ex) {
+			session.invalidate();
+	        request.getSession().setAttribute("errorLogin", ex.getMessage());
+	        response.sendRedirect(request.getContextPath() + "/login");
+	        return;
 		} catch(SQLException ex) {
 			ex.printStackTrace();
-			request.getSession().setAttribute("errorMessage", "Errore durante il cambiamento della password.");
+			request.setAttribute("errorMessage", "Errore durante il cambiamento della password.");
 			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
             return;
 		}
@@ -41,5 +46,4 @@ public class DoChangePasswordServlet extends HttpServlet {
 		request.getSession().setAttribute("errorLogin", "Effettua l'accesso con la nuova password.");
 		response.sendRedirect(request.getContextPath() + "/login");
 	}
-
 }
