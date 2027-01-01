@@ -59,12 +59,14 @@ public class ModificaEdizioneServlet extends HttpServlet {
 		request.setCharacterEncoding("UTF-8");
 		String isbn = request.getParameter("isbn");
 		String titolo = request.getParameter("titolo");
+		String lingua = request.getParameter("lingua");
 		String editore = request.getParameter("editore");
 		String dataPubblicazione = request.getParameter("dataPubblicazione");
 		String[] autori = request.getParameterValues("autore");
 		String[] categorie = request.getParameterValues("categoria");
 		request.setAttribute("isbn", isbn);
 		request.setAttribute("titolo", titolo);
+		request.setAttribute("lingua", lingua);
 		request.setAttribute("editore", editore);
 		request.setAttribute("dataPubblicazione", dataPubblicazione);
 		request.setAttribute("autori", autori);
@@ -85,8 +87,8 @@ public class ModificaEdizioneServlet extends HttpServlet {
 			    categorieScelte.add(CategoriaEdizione.valueOf(c));
 			}
 			edizione.setTitolo(titolo);
-			edizione.setLingua(LinguaEdizione.valueOf(request.getParameter("lingua")));
-			edizione.setDataPubblicazione(java.sql.Date.valueOf(request.getParameter("dataPubblicazione")));
+			edizione.setLingua(LinguaEdizione.valueOf(lingua));
+			edizione.setDataPubblicazione(java.sql.Date.valueOf(dataPubblicazione));
 			edizione.setEditore(editore);
 			edizione.setAutore(Arrays.asList(autori));
 			edizione.setCategoria(categorieScelte);
