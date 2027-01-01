@@ -23,8 +23,8 @@
 			<div class="form-field mb-4">
 			  <label for="datepickerInput" class="form-label">Fino a: </label>
 			  <div class="form-control form-adorn">
-			    <input type="text" name="dataFine" class="form-ghost" id="dataFine" value="<c:out value='${dataFine}'/>" data-bs-locale="en-US" 
-			   		data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerButton" data-bs-show-on-focus="false" autocomplete="off" placeholder="MM/DD/YYYY" required>
+			    <input type="text" name="dataFine" class="form-ghost" id="dataFine" value="<c:out value='${dataFine}'/>" data-bs-locale="it-IT"
+			   		data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerButton" data-bs-show-on-focus="false" autocomplete="off" placeholder="DD/MM/YYYY" required>
 			    <button type="button" class="btn-icon" id="datepickerButton" aria-label="Choose departure date">
 			      <i class="bi bi-calendar-week" aria-hidden="true"></i>
 			    </button>

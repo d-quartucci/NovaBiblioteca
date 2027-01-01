@@ -37,7 +37,7 @@
         <c:if test="${not statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/registraSospensione" method="GET">
                  <input type="hidden"  name="codiceFiscale" value="${codiceFiscale}">
-                 <button type="submit" class="bottoneSospendi btn-solid theme-danger">Sospendi</button>
+                 <button type="submit" class="bottoneSospendi btn-solid theme-warning ">Sospendi</button> <!-- arancione e non rosso cosi' non si confonde con annulla -->
             </form>
         </c:if>       
         <!-- fine pulsanti -->

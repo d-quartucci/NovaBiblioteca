@@ -129,7 +129,7 @@
 					<input type="hidden" name="tipo" value="aggiungiCopia">
 					<button type="submit" class="btn-solid theme-success">Aggiungi copia</button>	
 				</form>
-				<a class="btn-solid theme-primary"
+				<a class="btn-solid theme-accent"
                                href="${pageContext.request.contextPath}/admin/modificaEdizione?isbn=${edizione.isbn}">
                                 Modifica
                             </a>
