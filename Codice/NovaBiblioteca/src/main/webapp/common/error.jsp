@@ -11,11 +11,17 @@
 <body>
 <jsp:include page="/fragments/header.jsp"/>
 
-<h1 class="presentazione">C'è stato un errore!</h1>
-<section>
-<p>${errorMessage}<br>Riprova più tardi, o contatta un operatore.</p>
-</section>
-
+	<div class="card theme-danger w-75 mx-auto mt-6 mb-6">
+	  <div class="card-header">
+	  	<i class="bi bi-exclamation-triangle-fill me-2">
+         È stato riscontrato un errore!</i>
+	  </div>
+	  <div class="card-body">
+	    <h4 class="card-title">${errorMessage}</h4>
+	    <p class="card-text">Riprova più tardi, o contatta un operatore.</p>
+	  </div>
+	</div>
+	
 <jsp:include page="/fragments/footer.jsp"/>
 </body>
 </html>

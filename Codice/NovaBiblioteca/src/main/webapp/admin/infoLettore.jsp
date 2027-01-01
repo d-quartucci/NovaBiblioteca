@@ -47,7 +47,7 @@
         <c:if test="${statoSospensione}">
             <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${codiceFiscale}">
-                  <button type="submit" class="bottoneRevoca btn-solid btn-styled theme-danger">Revoca</button>
+                  <button type="submit" class="bottoneRevoca btn-solid theme-inverse">Revoca sospensione</button>
             </form>
         </c:if>
     </section>	
