@@ -42,8 +42,7 @@
                     <form id="loginForm"
                           name="loginForm"
                           method="POST"
-                          action="${pageContext.request.contextPath}/DoLoginServlet"
-                          onsubmit="return validateLogin()">
+                          action="${pageContext.request.contextPath}/login">
 
                         <!-- Email -->
                         <div class="mb-3">
