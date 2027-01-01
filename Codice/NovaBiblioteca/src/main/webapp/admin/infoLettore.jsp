@@ -17,7 +17,7 @@
 		<p>Stato: ${statoSospensione ? 'Sospeso' : 'Attivo'}</p>
 	</section>
 
-	<section class="azioniLettore d-flex flex-wrap justify-content-center gap-3 mb-4">
+	<section class="azioniLettore d-flex flex-wrap justify-content-center gap-3 mb-6">
 		<!-- REGISTRA -->
 		<c:if test="${not registrato}">
 			<form action="${pageContext.request.contextPath}/admin/registraLettore" method="GET">
@@ -125,7 +125,7 @@
 												<input type="hidden" name="idCopia" value="${p.copia.idCopia}">
 												<input type="hidden" name="codiceFiscale" value="${lettore.codiceFiscale}">
 												<input type="hidden" name="idPrestito" value="${p.idPrestito}">
-												<button type="submit" class="btn-solid btn-sm theme-warning">
+												<button type="submit" class="btn-solid btn-sm  theme-info">
 													<i class="bi bi-arrow-return-left me-1"></i>Registra restituzione
 												</button>
 											</form>
@@ -169,7 +169,7 @@
 		</div>
 
 		<!-- SOSPENSIONI -->
-		<section class="Sospensioni card theme-accent">
+		<section class="Sospensioni card theme-info mt-8">
 			<div class="card-header">Sospensioni</div>
 			<div class="card-body">
 				<c:if test="${empty sospensioni}">
@@ -186,7 +186,18 @@
 								</div>
 								<div class="card-body py-2">
 									<p class="mb-2"><c:out value="${s.motivazione}"/></p>
-									<span class="badge badge-outline theme-warning align-self-center">${s.statoSospensione}</span>
+									<c:choose>
+									    <c:when test="${s.statoSospensione == 'ATTIVA'}">
+									        <c:set var="tema" value="theme-warning"/>
+									    </c:when>
+									    <c:when test="${s.statoSospensione == 'REVOCATA'}">
+									        <c:set var="tema" value="theme-inverse"/>
+									    </c:when>
+									    <c:otherwise>
+									        <c:set var="tema" value="theme-success"/>
+									    </c:otherwise>
+									</c:choose>
+									<span class="badge badge-outline rounded-pill ${tema} align-self-center">${s.statoSospensione}</span>
 								</div>
 							</div>
 						</div>
