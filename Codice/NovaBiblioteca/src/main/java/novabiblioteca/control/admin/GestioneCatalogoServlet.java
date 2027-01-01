@@ -44,7 +44,7 @@ public class GestioneCatalogoServlet extends HttpServlet {
 		} catch(SQLException ex) {
 			ex.printStackTrace();
 			request.getSession().setAttribute("errorMessage", "Errore di accesso al catalogo: " + ex.getMessage());
-            response.sendRedirect(request.getContextPath() + "/common/error.jsp");
+			request.getRequestDispatcher("/admin/error.jsp").forward(request, response);
 		}
         
     }

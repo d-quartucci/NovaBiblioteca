@@ -21,10 +21,6 @@ public class RimuoviPrenotazioneServlet extends HttpServlet {
         super();
     }
 
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		doPost(request, response);
-	}
-
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		Object utente = (Object) request.getSession().getAttribute("utente");
 		if (!(utente instanceof AccountLettore)) {

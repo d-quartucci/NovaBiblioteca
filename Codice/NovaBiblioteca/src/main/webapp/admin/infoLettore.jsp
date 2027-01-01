@@ -45,7 +45,7 @@
 
         <!-- REVOCA -->
         <c:if test="${statoSospensione}">
-            <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="GET">
+            <form action="${pageContext.request.contextPath}/admin/revocaSospensione" method="POST">
               	  <input type="hidden" name="codiceFiscale"  value="${codiceFiscale}">
                   <button type="submit" class="bottoneRevoca btn-solid btn-styled theme-danger">Revoca</button>
             </form>

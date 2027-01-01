@@ -51,7 +51,8 @@ public class GestioneCopieServlet extends HttpServlet {
 
         } catch (SQLException ex) {
             ex.printStackTrace();
-            request.setAttribute("log", "Errore durante il caricamento delle copie: " + ex.getMessage());
+            sessione.setAttribute("errorMessage", "Errore nel caricamento della pagina delle copie richiesta.");
+            request.getRequestDispatcher("/common/error.jsp").forward(request, response);
         }
 
         mostraPagina(request, response);

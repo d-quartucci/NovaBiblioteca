@@ -15,9 +15,9 @@ import java.sql.SQLException;
 public class RevocaSospensioneServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
     private static final String PAGINA_INFO_LETTORE = "/admin/cercaLettori";
-    
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		
+
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
 		String codiceFiscale = request.getParameter("codiceFiscale");
 		
 		GestoreSospensione sospensione = new GestoreSospensione();
@@ -47,10 +47,6 @@ public class RevocaSospensioneServlet extends HttpServlet {
 	            request.setAttribute("errore", "Errore durante l'aggiornamento del database.");
 	            request.getRequestDispatcher(PAGINA_INFO_LETTORE).forward(request, response);
 	        }
-	}
-
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		doGet(request, response);
 	}
 
 }
