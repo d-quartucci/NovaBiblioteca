@@ -126,4 +126,9 @@ public class Edizione implements Serializable {
                 + ", dataPubblicazione=" + dataPubblicazione
                 + ", editore='" + editore + '\'' + '}';
     }
+    
+    public static boolean isIsbnValido(String isbn) {
+        return isbn != null && isbn.matches("\\d{13}|\\d{9}X|\\d{10}");
+    }
 }
+

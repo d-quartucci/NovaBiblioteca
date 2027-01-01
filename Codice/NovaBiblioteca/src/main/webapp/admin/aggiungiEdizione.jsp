@@ -27,18 +27,18 @@
                         <div class="col-12">
                             <label for="titolo" class="form-label">Titolo</label>
                             <input type="text" class="form-control" id="titolo" name="titolo"
-                                   value="<c:out value='${param.titolo}'/>" required>
+                                   value="<c:out value='${titolo}'/>" required>
                         </div>
                         <div class="col-12 md:col-6">
                             <label for="isbn" class="form-label">ISBN</label>
                             <input type="text" class="form-control" id="isbn" name="isbn"
-                                   value="<c:out value='${param.isbn}'/>"
-                                   pattern="\d{13}|\d{9}X|\d{10}" required>
+                                   value="<c:out value='${isbn}'/>"
+                                   required>
                         </div>
                         <div class="col-12 md:col-6">
                             <label for="editore" class="form-label">Editore</label>
                             <input type="text" class="form-control" id="editore" name="editore"
-                                   value="<c:out value='${param.editore}'/>" required>
+                                   value="<c:out value='${editore}'/>" required>
                         </div>
                         <div class="col-12 md:col-6">
                             <label for="lingua" class="form-label">Lingua</label>
@@ -52,7 +52,7 @@
                         <div class="col-12 md:col-6">
                             <label for="dataPubblicazione" class="form-label">Data di pubblicazione</label>
                             <input type="date" class="form-control" id="dataPubblicazione" name="dataPubblicazione"
-                                   value="<c:out value='${param.dataPubblicazione}'/>" required>
+                                   value="<c:out value='${dataPubblicazione}'/>" required>
                         </div>
                     </div>
                 </div>

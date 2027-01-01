@@ -28,15 +28,14 @@ public class AggiungiEdizioneServlet extends HttpServlet {
 
     //Mostra la pagina di aggiunta dell'edizione
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession sessione = request.getSession();
+		HttpSession sessione = request.getSession();
+		String log = (String) sessione.getAttribute("log");
+	    if (log != null) {
+	        request.setAttribute("log", log);
+	        sessione.removeAttribute("log");
+	    }
         request.setAttribute("autori", List.of(""));
         request.setAttribute("categorie", List.of(""));
-        // Recupera il messaggio dalla sessione
-        String log = (String) sessione.getAttribute("log");
-        if (log != null) {
-            request.setAttribute("log", log);
-            sessione.removeAttribute("log");
-        }
         mostraPagina(request, response);
 	}
 	
@@ -44,6 +43,11 @@ public class AggiungiEdizioneServlet extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		//Per le lettere accentate
 		request.setCharacterEncoding("UTF-8");
+		String isbn = request.getParameter("isbn");
+		String titolo = request.getParameter("titolo");
+		String lingua = request.getParameter("lingua");
+		String dataPubblicazione = request.getParameter("dataPubblicazione");
+		String editore = request.getParameter("editore");
 		String[] autori = request.getParameterValues("autore");
 	    String[] categorie = request.getParameterValues("categoria");
 	    List<CategoriaEdizione> categorieScelte = new ArrayList<>();
@@ -52,26 +56,38 @@ public class AggiungiEdizioneServlet extends HttpServlet {
 	            categorieScelte.add(CategoriaEdizione.valueOf(c));
 	        }
 	    }
+	    
+	    request.setAttribute("isbn", isbn);
+	    request.setAttribute("titolo", titolo);
+	    request.setAttribute("lingua", lingua);
+	    request.setAttribute("dataPubblicazione", dataPubblicazione);
+	    request.setAttribute("editore", editore);
+	    request.setAttribute("autori", autori != null ? Arrays.asList(autori) : List.of(""));
+	    request.setAttribute("categorie", categorie != null ? Arrays.asList(categorie) : List.of(""));
+	    
+	    if(!Edizione.isIsbnValido(isbn)) {
+	    	request.setAttribute("log", "L'ISBN non è valido.");
+	    	mostraPagina(request, response);
+	    	return;
+	    }
+
 	    try {
 	    	//Creo l'edizione prendendo tutto quello che è stato passato
 			//Arrays.asList trasforma l'array di stringhe in una lista
-			Edizione edizione = new Edizione(request.getParameter("isbn"), request.getParameter("titolo"), 
-					Arrays.asList(autori), LinguaEdizione.valueOf(request.getParameter("lingua")), categorieScelte, 
-					Date.valueOf(request.getParameter("dataPubblicazione")), request.getParameter("editore"));
+			Edizione edizione = new Edizione(isbn, titolo, Arrays.asList(autori), LinguaEdizione.valueOf(lingua), 
+					categorieScelte, Date.valueOf(dataPubblicazione), editore);
 			GestoreEdizione gestoreEdizione = new GestoreEdizione();
 			gestoreEdizione.aggiungiEdizione(edizione);
 			request.getSession().setAttribute("log", "Edizione aggiunta con successo");
 			response.sendRedirect(request.getContextPath() + "/admin/aggiungiEdizione");
 			return;
-	    } catch (IllegalStateException ex) {        // ISBN già presente
-	        request.setAttribute("log", ex.getMessage());
-	    } catch (IllegalArgumentException ex) {     // valori non validi
-	        request.setAttribute("log", "Dati non validi");
+	    } catch (IllegalArgumentException | IllegalStateException ex) {
+	        request.setAttribute("log", "Dati non validi: " + ex.getMessage());
 	    } catch (SQLException ex) {
 	        ex.printStackTrace();
-	        request.setAttribute("log", "Errore di accesso al database");
+	        request.setAttribute("errorMessage", "Errore durante la creazione dell'edizione: " + ex.getMessage());
+	        request.getRequestDispatcher("/common/error.jsp").forward(request, response);
 	    }
-
 	    request.setAttribute("autori", autori);
 	    request.setAttribute("categorie", categorie);
 		mostraPagina(request, response);
