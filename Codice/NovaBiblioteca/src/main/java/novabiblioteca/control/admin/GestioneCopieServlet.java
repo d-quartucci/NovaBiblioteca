@@ -48,7 +48,7 @@ public class GestioneCopieServlet extends HttpServlet {
 
             request.setAttribute("edizione", edizione);
             request.setAttribute("listaCopie", listaCopie);
-
+            
         } catch (SQLException ex) {
             ex.printStackTrace();
             sessione.setAttribute("errorMessage", "Errore nel caricamento della pagina delle copie richiesta.");

@@ -138,7 +138,12 @@
 	                
             </section>
 
-
+			</div>
+				<%-- MESSAGGI --%>
+        		<c:if test="${not empty log}">
+            		<div class="alert alert-info text-center mt-4 mb-0" role="alert"><c:out value="${log}"/></div>
+        		</c:if>
+    		</div>
 			
 			<div id="listaCopie" class="m-6">
 				<h2>Lista delle copie attive:</h2>
@@ -182,14 +187,7 @@
 				</c:if>
 			</div>
 			
-	</div>
-		<%-- MESSAGGI --%>
-        <c:if test="${not empty log}">
-            <div class="alert alert-info text-center mt-4 mb-0" role="alert">
-                <c:out value="${log}"/>
-            </div>
-        </c:if>
-    </div>
+	
 </main>
 </body>
 </html>

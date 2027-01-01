@@ -40,6 +40,18 @@
 			        Comunicala al lettore: non verrà mostrata nuovamente.
 			    </p>
 			</div>
+			
+			<div class="d-flex justify-content-center mt-3">
+
+                <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
+                   class="btn btn-solid theme-success">
+
+                    <i class="bi bi-check-lg"></i>
+                    Conferma
+
+                </a>
+
+            </div>
 
         </c:if>
 
