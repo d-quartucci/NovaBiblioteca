@@ -34,8 +34,8 @@ public class CreaPrenotazioneServlet extends HttpServlet {
 			gestorePrenotazione.aggiungiPrenotazione(edizione, account.getLettoreRegistrato());
 			response.sendRedirect(request.getContextPath() + "/user/listaPrenotazioni");
 		} catch (IllegalArgumentException | IllegalStateException ex) {
-			request.setAttribute("errorMessage", "Errore durante la creazione della prenotazione: " + ex);
-			request.getRequestDispatcher("/common/error.jsp").forward(request, response);
+			request.getSession().setAttribute("log", "Errore durante la creazione della prenotazione: " + ex.getMessage());
+			response.sendRedirect(request.getContextPath() + "/edizione?isbn=" + isbn);
 		} catch (SQLException ex) {
 			log("Errore SQL durante la prenotazione", ex);
 			request.setAttribute("errorMessage", "Errore durante la creazione della prenotazione.");

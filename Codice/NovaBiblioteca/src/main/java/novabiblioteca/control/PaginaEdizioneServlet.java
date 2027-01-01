@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import novabiblioteca.model.Edizione;
 import novabiblioteca.service.GestoreEdizione;
 
@@ -21,6 +22,13 @@ public class PaginaEdizioneServlet extends HttpServlet {
     }
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		HttpSession sessione = request.getSession();
+		String log = (String) sessione.getAttribute("log");
+		if (log != null) {
+	        request.setAttribute("log", log);
+	        sessione.removeAttribute("log");
+	    }
+		
 		String isbn = request.getParameter("isbn");
 		if(isbn == null || isbn.isBlank()) {
 			request.setAttribute("errorMessage", "Errore durante il caricamento della pagina dell'edizione: ISBN non valido.");

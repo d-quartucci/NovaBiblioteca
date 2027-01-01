@@ -38,6 +38,12 @@ public class RegistraLettoreServlet extends HttpServlet {
 		String nome = request.getParameter("nome");
 		String cognome = request.getParameter("cognome");
 		boolean consenso = request.getParameter("consenso") != null;
+
+		request.setAttribute("codiceFiscale", codiceFiscale);
+		request.setAttribute("email", email);
+		request.setAttribute("nome", nome);
+		request.setAttribute("cognome", cognome);
+		request.setAttribute("consenso", consenso);
 		
 		request.setAttribute("codiceFiscale", codiceFiscale);
 		GestoreAccount gestoreAccount = new GestoreAccount();
@@ -55,7 +61,6 @@ public class RegistraLettoreServlet extends HttpServlet {
 			}
 		} else {
 			request.setAttribute("log", "È necessario il consenso al trattamento dei dati.");
-            mostraPagina(request, response);	
 		}
 		//In caso di errore, viene mostrato di nuovo il form
 		request.setAttribute("codiceFiscale", codiceFiscale);

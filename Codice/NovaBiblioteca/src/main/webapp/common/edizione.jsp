@@ -178,6 +178,11 @@
                 </section>
 
             </c:if>
+            <c:if test="${not empty log}">
+    			<div class="alert alert-info text-center mt-4 mb-4" role="alert">
+					 <i class="bi bi-info-circle me-2"></i><c:out value="${log}"/>
+    			</div>
+			</c:if>
 
 
             <!-- INVITO AL LOGIN -->
