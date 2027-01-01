@@ -30,7 +30,7 @@
                            name="isbn"
                            id="isbn"
                            class="form-control"
-                           value="${isbn}"
+                           value="<c:out value='${isbn != null ? isbn : edizione.isbn}'/>"
                            readonly>
                 </div>
 
@@ -46,7 +46,7 @@
                            id="titolo"
                            type="text"
                            class="form-control"
-                           value="<c:out value='${edizione.titolo}'/>"
+                           value="<c:out value='${titolo != null ? titolo : edizione.titolo}'/>"
                            required>
                 </div>
 
@@ -57,7 +57,7 @@
                            id="editore"
                            type="text"
                            class="form-control"
-                           value="<c:out value='${edizione.editore}'/>"
+                           value="<c:out value='${editore != null ? editore : edizione.editore}'/>"
                            required>
                 </div>
 
@@ -67,7 +67,7 @@
                     <select name="lingua" id="lingua" class="form-control" required>
                         <option value="">Scegli...</option>
                         <c:forEach var="l" items="${listaLingue}">
-                            <option value="${l.name()}" ${edizione.lingua == l.name() ? 'selected' : ''}>${l}</option>
+                            <option value="${l.name()}"${(lingua != null ? lingua : edizione.lingua) == l.name() ? 'selected' : ''}>${l}</option>
                         </c:forEach>
                     </select>
                 </div>
@@ -76,11 +76,11 @@
                     <label for="dataPubblicazione" class="form-label">Data di pubblicazione</label>
 
                     <input name="dataPubblicazione"
-                           id="dataPubblicazione"
-                           type="date"
-                           class="form-control"
-                           value="<fmt:formatDate value='${edizione.dataPubblicazione}' pattern='yyyy-MM-dd'/>"
-                           required>
+					       id="dataPubblicazione"
+					       type="date"
+					       class="form-control"
+					       value="${dataPubblicazione}"
+					       required>
                 </div>
 
                 <hr class="my-4">

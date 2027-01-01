@@ -13,6 +13,7 @@ import novabiblioteca.model.Edizione;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -35,7 +36,6 @@ public class ModificaEdizioneServlet extends HttpServlet {
 		request.setAttribute("isbn", isbn);
 		request.setAttribute("autori", List.of(""));
         request.setAttribute("categorie", List.of(""));
-		
 		//Recupera l'edizione da modificare
 		try {
 			Edizione edizione =  new GestoreEdizione().getEdizioneById(isbn);
@@ -44,6 +44,8 @@ public class ModificaEdizioneServlet extends HttpServlet {
 				return;
 			}
 			request.setAttribute("edizione", edizione);
+			//Edizione ha data util.Date, quindi per mostrarla nel form utilizzo SimpleDataFormat
+			request.setAttribute("dataPubblicazione", new SimpleDateFormat("yyyy-MM-dd").format(edizione.getDataPubblicazione()));
 			if (!edizione.getAutore().isEmpty()) request.setAttribute("autori", edizione.getAutore());
 			if (!edizione.getCategoria().isEmpty()) request.setAttribute("categorie", edizione.getCategoria());
 		} catch(SQLException ex) {
@@ -58,9 +60,13 @@ public class ModificaEdizioneServlet extends HttpServlet {
 		String isbn = request.getParameter("isbn");
 		String titolo = request.getParameter("titolo");
 		String editore = request.getParameter("editore");
+		String dataPubblicazione = request.getParameter("dataPubblicazione");
 		String[] autori = request.getParameterValues("autore");
 		String[] categorie = request.getParameterValues("categoria");
 		request.setAttribute("isbn", isbn);
+		request.setAttribute("titolo", titolo);
+		request.setAttribute("editore", editore);
+		request.setAttribute("dataPubblicazione", dataPubblicazione);
 		request.setAttribute("autori", autori);
 		request.setAttribute("categorie", categorie);
 		
