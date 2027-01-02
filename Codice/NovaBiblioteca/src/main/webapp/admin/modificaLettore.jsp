@@ -22,7 +22,7 @@
         <%-- PASSWORD TEMPORANEA --%>
         <c:if test="${not empty passwordTemporanea}">
 
-			<div class="alert alert-success text-center d-flex flex-column align-items-center gap-3"
+			<div class="alert theme-success text-center d-flex flex-column align-items-center gap-3"
 			     role="alert">
 			
 			    <h5 class="alert-heading mb-0">Nuova password generata!</h5>
@@ -59,7 +59,7 @@
         <%-- MODIFICA ACCOUNT --%>
         <c:if test="${empty passwordTemporanea}">
 
-            <p class="text-center text-body-secondary mb-4">
+            <p class="text-center fg-3 mb-4">
                 Stai modificando il lettore
                 <strong><c:out value="${codiceFiscale}"/></strong>
             </p>
@@ -148,7 +148,7 @@
             <%-- RESET PASSWORD --%>
             <div class="text-center">
 
-                <p class="text-body-secondary mb-3">
+                <p class="fg-3 mb-3">
                     Vuoi generare una nuova password temporanea per questo lettore?
                 </p>
 
@@ -171,7 +171,7 @@
 
         <%-- MESSAGGI --%>
         <c:if test="${not empty log}">
-            <div class="alert alert-info text-center mt-4 mb-0" role="alert">
+            <div class="alert theme-info text-center mt-4 mb-0" role="alert">
                 <c:out value="${log}"/>
             </div>
         </c:if>

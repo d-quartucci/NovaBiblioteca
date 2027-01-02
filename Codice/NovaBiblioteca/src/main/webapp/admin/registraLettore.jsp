@@ -13,7 +13,7 @@
         <%-- PASSWORD TEMPORANEA --%>
         <c:if test="${not empty passwordTemporanea}">
 
-            <div class="alert alert-success text-center
+            <div class="alert theme-success text-center
                         d-flex flex-column align-items-center gap-3"
                  role="alert">
 
@@ -60,7 +60,7 @@
         <%-- FORM DI REGISTRAZIONE --%>
         <c:if test="${empty passwordTemporanea}">
 
-            <p class="text-center text-body-secondary mb-4">
+            <p class="text-center fg-3 mb-4">
 
                 Stai registrando il lettore
 
@@ -203,7 +203,7 @@
         <%-- MESSAGGI --%>
         <c:if test="${not empty log}">
 
-            <div class="alert alert-danger text-center mt-4 mb-0"
+            <div class="alert theme-danger text-center mt-4 mb-0"
                  role="alert">
 
                 <i class="bi bi-exclamation-circle"></i>

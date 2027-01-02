@@ -15,7 +15,7 @@
 
         <%-- MODIFICA EDIZIONE --%>
 
-            <p class="text-center text-body-secondary mb-4">
+            <p class="text-center fg-3 mb-4">
                 Stai modificando l'edizione <strong><c:out value="${edizione.titolo}"/></strong>
             </p>
 
@@ -161,7 +161,7 @@
 
         <%-- MESSAGGI --%>
         <c:if test="${not empty log}">
-            <div class="alert alert-info text-center mt-4 mb-0" role="alert">
+            <div class="alert theme-info text-center mt-4 mb-0" role="alert">
                 <c:out value="${log}"/>
             </div>
         </c:if>

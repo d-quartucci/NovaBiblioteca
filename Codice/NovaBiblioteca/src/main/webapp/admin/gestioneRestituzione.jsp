@@ -50,19 +50,19 @@
                         </h3>
                         
                         <!-- Copia -->         
-                        <p class="mb-0 text-body-secondary">
+                        <p class="mb-0 fg-3">
                             <span class="fw-semibold">Copia (ID: <c:out value="${r.prestito.copia.idCopia}"/>):</span>
                             <c:out value="${r.prestito.copia.edizione.titolo}"/>
                         </p>
 
 						<!-- DataRestituzione -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Restituzione:</span>
                             <fmt:formatDate value="${r.dataRestituzione}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Ridardo -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Giorni Ritardo:</span>
                             	<c:out value="${r.giorniRitardoRestituzione}"/>
                         </p>
@@ -74,8 +74,8 @@
 
     <!-- Nessun risultato -->
     <c:if test="${empty listaRestituzioni}">
-        <div class="alert alert-info text-center" role="status">
-            <div class="alert alert-info text-center" role="status">
+        <div class="alert theme-info text-center" role="status">
+            <div class="alert theme-info text-center" role="status">
             <p class="mb-0">
             <b>Nessun risultato trovato.</b> 
                 Non è stato trovato alcun risultato.

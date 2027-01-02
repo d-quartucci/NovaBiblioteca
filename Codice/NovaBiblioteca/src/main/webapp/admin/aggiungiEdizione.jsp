@@ -10,7 +10,7 @@
         <div class="col-12 md:col-10 lg:col-8">
 
             <c:if test="${not empty log}">
-                <div id="log" class="alert alert-info text-center" role="alert">
+                <div id="log" class="alert theme-info text-center" role="alert">
                     <c:out value="${log}"/>
                 </div>
             </c:if>

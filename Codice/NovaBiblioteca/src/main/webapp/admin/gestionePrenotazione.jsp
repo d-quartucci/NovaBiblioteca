@@ -52,19 +52,19 @@
                         </h3>
 
                         <!-- Copia -->
-                        <p class="mb-0 text-body-secondary">
+                        <p class="mb-0 fg-3">
                             <span class="fw-semibold">Copia (ID: <c:out value="${p.copiaPrenotata.idCopia}"/>):</span>
                             <c:out value="${p.copiaPrenotata.edizione.titolo}"/>
                         </p>
 
                         <!-- DataInizio -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Inizio:</span>
                             <fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- DataFine -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Fine:</span>
                             <fmt:formatDate value="${p.dataFine}" pattern="dd/MM/yyyy"/>
                         </p>
@@ -77,8 +77,8 @@
 
     <!-- Nessun risultato -->
     <c:if test="${empty listaPrenotazioni}">
-        <div class="alert alert-info text-center" role="status">
-            <div class="alert alert-info text-center" role="status">
+        <div class="alert theme-info text-center" role="status">
+            <div class="alert theme-info text-center" role="status">
             <p class="mb-0">
             <b>Nessun risultato trovato.</b> 
                 Non è stato trovato alcun risultato.

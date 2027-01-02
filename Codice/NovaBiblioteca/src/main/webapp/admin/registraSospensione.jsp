@@ -8,7 +8,7 @@
 </section>
 <section class = "RegistrazioneSospensione">
 	<c:if test="${not empty log}">
-		<div id="log" class="alert alert-info text-center" role="alert">
+		<div id="log" class="alert theme-info text-center" role="alert">
 			<c:out value="${log}"/>
 		</div>
     </c:if>

@@ -30,7 +30,7 @@
                     <!-- Titolo e autori -->
                     <header class="mb-4">
 
-                        <p class="text-body-secondary small fw-semibold text-uppercase mb-2">
+                        <p class="fg-3 small fw-semibold text-uppercase mb-2">
                             Dettaglio edizione
                         </p>
 
@@ -38,7 +38,7 @@
                             <c:out value="${edizione.titolo}"/>
                         </h1>
 
-                        <p class="lead text-body-secondary mb-0">
+                        <p class="lead fg-3 mb-0">
 
                             <c:forEach var="a" items="${edizione.autore}" varStatus="stato">
                                 <c:out value="${a}"/>${stato.last ? '' : ', '}
@@ -58,7 +58,7 @@
                         <!-- ISBN -->
                         <div class="col-12 sm:col-6">
                             <div class="border rounded-3 p-3 h-100">
-                                <p class="small text-body-secondary mb-1">
+                                <p class="small fg-3 mb-1">
                                     ISBN
                                 </p>
                                 <p class="fw-semibold mb-0">
@@ -70,7 +70,7 @@
                         <!-- Editore -->
                         <div class="col-12 sm:col-6">
                             <div class="border rounded-3 p-3 h-100">
-                                <p class="small text-body-secondary mb-1">
+                                <p class="small fg-3 mb-1">
                                     Editore
                                 </p>
                                 <p class="fw-semibold mb-0">
@@ -82,7 +82,7 @@
                         <!-- Data pubblicazione -->
                         <div class="col-12 sm:col-6">
                             <div class="border rounded-3 p-3 h-100">
-                                <p class="small text-body-secondary mb-1">
+                                <p class="small fg-3 mb-1">
                                     Data di pubblicazione
                                 </p>
                                 <p class="fw-semibold mb-0">
@@ -96,7 +96,7 @@
                         <!-- Lingua -->
                         <div class="col-12 sm:col-6">
                             <div class="border rounded-3 p-3 h-100">
-                                <p class="small text-body-secondary mb-1">
+                                <p class="small fg-3 mb-1">
                                     Lingua
                                 </p>
                                 <p class="fw-semibold mb-0">
@@ -108,7 +108,7 @@
                         <!-- Categorie -->
                         <div class="col-12">
                             <div class="border rounded-3 p-3">
-                                <p class="small text-body-secondary mb-1">
+                                <p class="small fg-3 mb-1">
                                     Categorie
                                 </p>
                                 <p class="fw-semibold mb-0">
@@ -142,7 +142,7 @@
 								Prenota una copia di questa edizione
                                 </h2>
 
-                                <p class="text-body-secondary mb-0">
+                                <p class="fg-3 mb-0">
                                     direttamente online.
                                 </p>
 
@@ -179,7 +179,7 @@
 
             </c:if>
             <c:if test="${not empty log}">
-    			<div class="alert alert-info text-center mt-4 mb-4" role="alert">
+    			<div class="alert theme-info text-center mt-4 mb-4" role="alert">
 					 <i class="bi bi-info-circle me-2"></i><c:out value="${log}"/>
     			</div>
 			</c:if>
@@ -188,7 +188,7 @@
             <!-- INVITO AL LOGIN -->
             <c:if test="${empty sessionScope.utente}">
 
-                <section id="prenotazione" class="alert alert-info mt-4">
+                <section id="prenotazione" class="alert theme-info mt-4">
                     <p class="mb-0">
                     <b>Vuoi prenotare questa edizione?</b>
                         <a class="alert-link"

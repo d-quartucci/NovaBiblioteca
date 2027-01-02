@@ -195,13 +195,13 @@
                         </h3>
 
                         <!-- Editore -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Editore:</span>
                             <c:out value="${e.editore}"/>
                         </p>
 
                         <!-- Autori -->
-                        <p class="mb-0 text-body-secondary">
+                        <p class="mb-0 fg-3">
                             <span class="fw-semibold">Autori:</span>
 
                             <c:forEach var="a" items="${e.autore}" varStatus="stato">
@@ -229,7 +229,7 @@
 
     <!-- Nessun risultato -->
     <c:if test="${empty listaEdizioni}">
-        <div class="alert alert-info text-center" role="status">
+        <div class="alert theme-info text-center" role="status">
             <h3 id="nessunRisultato" class="h5 alert-heading">
                 Nessun risultato trovato
             </h3>

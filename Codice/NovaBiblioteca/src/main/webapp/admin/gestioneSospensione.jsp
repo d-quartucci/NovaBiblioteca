@@ -50,19 +50,19 @@
                         </h3>
 
                         <!-- DataInizio -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Inizio:</span>
                             <fmt:formatDate value="${s.dataInizio}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- DataFine -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Fine:</span>
                             <fmt:formatDate value="${s.dataFine}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Motivazione -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Motivazione:</span>
                             <c:out value="${s.motivazione}"/>
                         </p>
@@ -74,8 +74,8 @@
 
     <!-- Nessun risultato -->
     <c:if test="${empty listaSospensioni}">
-        <div class="alert alert-info text-center" role="status">
-            <div class="alert alert-info text-center" role="status">
+        <div class="alert theme-info text-center" role="status">
+            <div class="alert theme-info text-center" role="status">
             <p class="mb-0">
             <b>Nessun risultato trovato.</b> 
                 Non è stato trovato alcun risultato.

@@ -12,7 +12,7 @@
 <h1 class="text-center">Inserisci la nuova password</h1>
 
 
-<div class="alert alert-info d-flex flex-column mx-auto w-75 align-items-center" 
+<div class="alert theme-info d-flex flex-column mx-auto w-75 align-items-center" 
      style="max-width: 700px;" 
      role="note">
 

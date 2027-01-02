@@ -16,7 +16,7 @@
 
 	<header id="presentazione" class="container text-center py-5">
 	    <h1 class="display-6 fw-bold">Le tue prenotazioni</h1>
-	    <p class="text-body-secondary">
+	    <p class="fg-3">
 	        Consulta e gestisci le prenotazioni delle tue copie.
 	    </p>
 	</header>

@@ -49,25 +49,25 @@
                         </h3>
                         
                         <!-- Copia -->
-                        <p class="mb-0 text-body-secondary">
+                        <p class="mb-0 fg-3">
                             <span class="fw-semibold">Copia (ID: <c:out value="${p.copia.idCopia}"/>):</span>
                             <c:out value="${p.copia.edizione.titolo}"/>
                         </p>
 
                         <!-- DataInizio -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Inizio:</span>
                             <fmt:formatDate value="${p.dataInizio}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- DataScadenza -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Data Scadenza:</span>
                             <fmt:formatDate value="${p.dataScadenza}" pattern="dd/MM/yyyy"/>
                         </p>
 
 						<!-- Attivo -->
-                        <p class="mb-2 text-body-secondary">
+                        <p class="mb-2 fg-3">
                             <span class="fw-semibold">Stato:</span>
                             <c:if test="${p.attiva}">
                             	<c:out value="ATTIVO"/>
@@ -84,7 +84,7 @@
 
     <!-- Nessun risultato -->
     <c:if test="${empty listaPrestiti}">
-        <div class="alert alert-info text-center" role="status">
+        <div class="alert theme-info text-center" role="status">
             <p class="mb-0">
             <b>Nessun risultato trovato.</b> 
                 Non è stato trovato alcun risultato.
