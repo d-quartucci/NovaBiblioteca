@@ -130,12 +130,12 @@
                 <div class="d-flex justify-content-center gap-2 flex-wrap">
 
                     <button type="submit" id="submitModifica"
-                            class="btn btn-solid theme-success">
+                            class="btn-solid theme-success">
                         <i class="bi bi-check-lg"></i> Salva modifiche
                     </button>
 
                     <a href="${pageContext.request.contextPath}/admin/cercaLettori?codiceFiscale=${codiceFiscale}"
-                       class="btn btn-solid theme-danger">
+                       class="btn-solid theme-danger">
                         Annulla
                     </a>
 
