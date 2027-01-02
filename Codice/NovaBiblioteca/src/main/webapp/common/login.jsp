@@ -88,7 +88,7 @@
                         <!-- Pulsante accedi -->
                         <button type="submit"
                                 id="submit"
-                                class="btn btn-primary w-100">
+                                class="btn-solid theme-primary w-100">
                             Accedi
                         </button>
 
